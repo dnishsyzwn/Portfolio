@@ -1,210 +1,59 @@
 "use client";
 
-import RollingButtonLabel from "@/components/RollingButtonLabel";
-import { SHOW_PRICING_LINKS } from "@/config/navigation";
-
-import { useRef } from "react";
-import { motion, useInView } from "framer-motion";
-import { Github, Linkedin, ArrowUpRight } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import { usePathname } from "next/navigation";
+import { SHOW_PRICING_LINKS } from "@/config/navigation";
+import styles from "./Footer.module.css";
 
 export default function Footer() {
   const pathname = usePathname();
-
   if (pathname === "/catalogue") return null;
 
-  return <FooterContent />;
-}
-
-function FooterContent() {
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const isInView = useInView(containerRef, { once: true, margin: "-80px" });
-
-  const headlineLines = [
-    ["Let's", "build", "something"],
-    ["exceptional", "together."],
-  ];
-
-  let cumulativeCharIdx = 0;
-
   return (
-    <footer id="contact" className="relative py-14 sm:py-20 px-5 sm:px-8 md:px-12 border-t border-[#1b4c78]/10 bg-white">
-      <div className="max-w-[1320px] mx-auto">
-        {/* Top Contact Callout */}
-        <div ref={containerRef} className="mb-14 sm:mb-20">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 lg:gap-12">
-            {/* Left: Animated Eyebrow & Wave Headline (2 lines max) */}
-            <div className="max-w-4xl lg:max-w-5xl flex-1">
-              {/* Main Headline (Strictly 2 lines on desktop/tablet) */}
-              <a
-                href="/contact"
-                className="font-serif font-bold text-2xl sm:text-4xl md:text-6xl lg:text-[62px] xl:text-[72px] text-[#1b4c78] hover:text-[#2e5189] transition-colors leading-[1.1] tracking-tight block cursor-pointer"
-              >
-                {headlineLines.map((lineWords, lineIdx) => (
-                  <span key={lineIdx} className="block whitespace-normal">
-                    {lineWords.map((word, wordIdx) => (
-                      <span
-                        key={wordIdx}
-                        className="inline-block whitespace-nowrap"
-                      >
-                        {word.split("").map((char) => {
-                          const delay = 0.12 + cumulativeCharIdx++ * 0.022;
-                          return (
-                            <motion.span
-                              key={cumulativeCharIdx}
-                              initial={{
-                                opacity: 0,
-                                y: 38,
-                                filter: "blur(12px)",
-                              }}
-                              animate={
-                                isInView
-                                  ? {
-                                      opacity: 1,
-                                      y: 0,
-                                      filter: "blur(0px)",
-                                    }
-                                  : {
-                                      opacity: 0,
-                                      y: 38,
-                                      filter: "blur(12px)",
-                                    }
-                              }
-                              transition={{
-                                duration: 0.75,
-                                delay,
-                                ease: [0.16, 1, 0.3, 1],
-                              }}
-                              className="inline-block will-change-transform"
-                            >
-                              {char}
-                            </motion.span>
-                          );
-                        })}
-                        {wordIdx < lineWords.length - 1 && (
-                          <span className="inline-block">&nbsp;</span>
-                        )}
-                      </span>
-                    ))}
-                  </span>
-                ))}
-              </a>
-            </div>
-
-            {/* Right: Contact Me Button Beside Text */}
-            <motion.div
-              initial={{ opacity: 0, y: 24, filter: "blur(10px)" }}
-              animate={
-                isInView
-                  ? { opacity: 1, y: 0, filter: "blur(0px)" }
-                  : { opacity: 0, y: 24, filter: "blur(10px)" }
-              }
-              transition={{
-                duration: 0.8,
-                delay: 0.45,
-                ease: [0.16, 1, 0.3, 1],
-              }}
-              className="shrink-0 lg:mb-3 self-start lg:self-end"
-            >
-              <a
-                href="/contact"
-                className="group/roll group relative inline-flex items-center gap-3 px-6 py-3.5 sm:px-9 sm:py-5 rounded-full bg-[#1b4c78] hover:bg-[#2e5189] text-white font-sans text-sm sm:text-base md:text-lg font-medium shadow-[0_10px_25px_-5px_rgba(27,76,120,0.35)] hover:shadow-[0_15px_35px_-5px_rgba(11,28,46,0.45)] transition-all duration-300 hover:-translate-y-1 active:translate-y-0"
-              >
-                <RollingButtonLabel text="Contact Me" />
-              </a>
-            </motion.div>
+    <footer id="contact" className={styles.footer}>
+      <Image src="/footer-lake.png" alt="" fill sizes="100vw" quality={90} className={styles.landscape} />
+      <div className={styles.shade} aria-hidden="true" />
+      {/* A lightly weathered paper edge, inspired by the reference. */}
+      <svg className={styles.paperEdge} viewBox="0 0 1440 180" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <filter id="footer-paper-edge" x="-5%" y="-20%" width="110%" height="140%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.035 0.18" numOctaves="3" seed="8" />
+            <feDisplacementMap in="SourceGraphic" scale="12" />
+          </filter>
+        </defs>
+        <path d="M-30-30H1470V137C1390 151 1350 125 1280 126S1170 99 1100 111 1020 132 950 118 876 133 802 120 724 125 655 104 568 95 510 76 436 63 389 82 319 100 259 88 173 106 124 99 41 117-30 109Z" fill="white" filter="url(#footer-paper-edge)" />
+      </svg>
+      <div className={styles.content}>
+        <div className={styles.topRow}>
+          <div className={styles.brand}>
+            <Link href="/" className={styles.brandName}>
+              <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                <path d="M8 5h9a11 11 0 0 1 0 22H8V5Z" stroke="currentColor" strokeWidth="2" />
+                <path d="M3 11h14a5 5 0 0 1 0 10H3M12 2v28" stroke="currentColor" strokeWidth="2" />
+              </svg>
+              <span>Danish Syazwan</span>
+            </Link>
+            <p>Thoughtful development.<br />Exceptional digital experiences.</p>
           </div>
+          <nav className={styles.navigation} aria-label="Footer navigation">
+            <div className={styles.linkGroup}>
+              <h2>Explore</h2>
+              <Link href="/#work">Selected work</Link>
+              <Link href="/#services">Services</Link>
+              <Link href="/#stack">Tech stack</Link>
+              {SHOW_PRICING_LINKS && <Link href="/pricing">Pricing</Link>}
+            </div>
+            <div className={styles.linkGroup}>
+              <h2>Connect</h2>
+              <a href="https://github.com/dnishsyzwn" target="_blank" rel="noopener noreferrer">GitHub <ArrowUpRight /></a>
+              <a href="https://www.linkedin.com/in/danish-syazwan-109725339/" target="_blank" rel="noopener noreferrer">LinkedIn <ArrowUpRight /></a>
+              <Link href="/contact">Contact <ArrowUpRight /></Link>
+            </div>
+          </nav>
         </div>
-
-        {/* Footer Navigation & Details */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pt-12 border-t border-[#1b4c78]/10">
-          {/* Col 1: Bio / Tagline */}
-          <div className="md:col-span-6 font-sans text-sm text-navy/70 max-w-md leading-relaxed">
-            <p className="font-medium text-[#1b4c78] text-base mb-1">
-              Danish Syazwan
-            </p>
-            <p>
-              Full-Stack Developer crafting high-performance distributed systems,
-              reactive architectures, and meticulous interaction design for the
-              modern web.
-            </p>
-          </div>
-
-          {/* Col 2: Navigation Links */}
-          <div className="md:col-span-3 font-sans text-sm space-y-2">
-            <div className="font-mono text-xs text-navy/40 uppercase tracking-wider mb-2">
-              INDEX
-            </div>
-            <div>
-              <a
-                href="/#work"
-                className="text-[#1b4c78] hover:text-sky transition-colors"
-              >
-                Work &amp; Case Studies
-              </a>
-            </div>
-            <div>
-              <a
-                href="/#services"
-                className="text-[#1b4c78] hover:text-sky transition-colors"
-              >
-                Services &amp; Architecture
-              </a>
-            </div>
-            <div>
-              <a
-                href="/#stack"
-                className="text-[#1b4c78] hover:text-sky transition-colors"
-              >
-                Technical Arsenal
-              </a>
-            </div>
-            {SHOW_PRICING_LINKS && <div>
-              <a
-                href="/pricing"
-                className="text-[#1b4c78] hover:text-sky transition-colors"
-              >
-                My Pricing
-              </a>
-            </div>}
-          </div>
-
-          {/* Col 3: Socials */}
-          <div className="md:col-span-3 font-sans text-sm space-y-2">
-            <div className="font-mono text-xs text-navy/40 uppercase tracking-wider mb-2">
-              CONNECT
-            </div>
-            <div>
-              <a
-                href="https://github.com/dnishsyzwn"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-[#1b4c78] hover:text-sky transition-colors"
-              >
-                <Github className="w-4 h-4" />
-                <span>GitHub</span>
-                <ArrowUpRight className="w-3 h-3 opacity-60" />
-              </a>
-            </div>
-            <div>
-              <a
-                href="https://www.linkedin.com/in/danish-syazwan-109725339/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-[#1b4c78] hover:text-sky transition-colors"
-              >
-                <Linkedin className="w-4 h-4" />
-                <span>LinkedIn</span>
-                <ArrowUpRight className="w-3 h-3 opacity-60" />
-              </a>
-            </div>
-          </div>
-        </div>
-
-        {/* Bottom Bar: Copyright */}
-        <div className="mt-16 pt-6 border-t border-[#1b4c78]/10 flex flex-col sm:flex-row items-center justify-between text-xs font-mono text-navy/50 gap-4">
-          <div>&copy; 2026 Danish Syazwan. All rights reserved.</div>
-        </div>
+        <p className={styles.copyright}>&copy; {new Date().getFullYear()} Danish Syazwan. All rights reserved.</p>
       </div>
     </footer>
   );

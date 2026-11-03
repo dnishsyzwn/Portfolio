@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type MouseEvent, type KeyboardEvent } from "react";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Github, Linkedin } from "lucide-react";
 import LogoIcon from "@/components/LogoIcon";
 import { lockPageScroll } from "@/lib/scroll-lock";
 import { SHOW_PRICING_LINKS } from "@/config/navigation";
@@ -10,10 +10,7 @@ import styles from "./Topbar.module.css";
 
 const NAV_ITEMS = [
   { id: "home", label: "Home", href: "/#top" },
-  { id: "work", label: "Projects", href: "/#work" },
   { id: "catalogue", label: "3D Catalogue", href: "/catalogue" },
-  { id: "services", label: "Services", href: "/#services" },
-  { id: "stack", label: "Stack", href: "/#stack" },
   ...(SHOW_PRICING_LINKS ? [{ id: "pricing", label: "Pricing", href: "/pricing" }] : []),
   { id: "contact", label: "Contact", href: "/contact" },
 ];
@@ -179,8 +176,11 @@ export default function Topbar() {
                     </a>)}
                   </nav>
                   <div className={styles.contactLinks}>
-                    <a href="mailto:danish.syazwan2005@gmail.com" onClick={() => closeMenu()}><span>danish.syazwan2005@gmail.com</span><ArrowUpRight size={13} aria-hidden="true" /></a>
-                    <a href="https://github.com/dnishsyzwn" target="_blank" rel="noopener noreferrer" onClick={() => closeMenu()}><span>github.com/dnishsyzwn</span><ArrowUpRight size={13} aria-hidden="true" /></a>
+                    <p className={styles.email}>danish.syazwan2005@gmail.com</p>
+                    <div className={styles.socialLinks}>
+                      <a href="https://github.com/dnishsyzwn" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)" title="GitHub" onClick={() => closeMenu()}><Github size={20} aria-hidden="true" /></a>
+                      <a href="https://www.linkedin.com/in/danish-syazwan-109725339/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn (opens in a new tab)" title="LinkedIn" onClick={() => closeMenu()}><Linkedin size={20} aria-hidden="true" /></a>
+                    </div>
                   </div>
                 </div>
               </div>

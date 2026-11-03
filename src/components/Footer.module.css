@@ -1,0 +1,174 @@
+.footer {
+  position: relative;
+  z-index: 10;
+  isolation: isolate;
+  min-height: 580px;
+  overflow: hidden;
+  background: var(--sky);
+  color: #fff;
+}
+
+.landscape {
+  z-index: -3;
+  object-fit: cover;
+  object-position: center 60%;
+  /* Shift the lavender tones toward the site's cooler blue palette. */
+  filter: hue-rotate(-22deg) saturate(0.82);
+}
+
+.shade {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: linear-gradient(180deg, rgba(var(--navy-rgb), 0.08) 12%, rgba(var(--navy-rgb), 0.34) 38%, rgba(var(--navy-rgb), 0.16) 75%, rgba(var(--navy-rgb), 0.46) 100%);
+}
+
+.paperEdge {
+  position: absolute;
+  top: -1px;
+  left: -1%;
+  width: 102%;
+  height: 180px;
+  pointer-events: none;
+}
+
+.content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 580px;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 210px 64px 30px;
+  text-shadow: 0 1px 10px rgba(15, 29, 64, 0.3);
+}
+
+.topRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 64px;
+}
+
+.brand {
+  max-width: 290px;
+}
+
+.brandName {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.6px;
+}
+
+.brandName svg {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+}
+
+.brand p {
+  margin-top: 15px;
+  font-size: 14px;
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.navigation {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(110px, 1fr));
+  gap: 70px;
+  margin-right: 10%;
+}
+
+.linkGroup {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.linkGroup h2 {
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.linkGroup a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  text-underline-offset: 5px;
+}
+
+.linkGroup a:hover {
+  text-decoration: underline;
+}
+
+.linkGroup svg {
+  width: 12px;
+  height: 12px;
+  opacity: 0.75;
+}
+
+.footer a:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 6px;
+  border-radius: 2px;
+}
+
+.copyright {
+  margin-top: 120px;
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+@media (min-width: 1600px) {
+  .footer,
+  .content {
+    min-height: 660px;
+  }
+}
+
+@media (max-width: 767px) {
+  .content {
+    min-height: 660px;
+    padding: 175px 28px 25px;
+  }
+
+  .paperEdge {
+    height: 135px;
+  }
+
+  .landscape {
+    object-position: 68% center;
+  }
+
+  .shade {
+    background: linear-gradient(180deg, rgba(var(--navy-rgb), 0.18), rgba(var(--navy-rgb), 0.46));
+  }
+
+  .topRow {
+    flex-direction: column;
+    gap: 38px;
+  }
+
+  .navigation {
+    width: 100%;
+    max-width: 350px;
+    gap: 30px;
+    margin-right: 0;
+  }
+
+  .copyright {
+    margin-top: 90px;
+  }
+}
