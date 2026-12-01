@@ -53,13 +53,27 @@ const projects: ProjectItem[] = [
     image: "/stu.png",
     bg: "#081b2e",
   },
+  {
+    title: "Sofeena",
+    description:
+      "A bridal e-commerce store built for a client, with an interactive 3D clothing rail, shoppable styled looks, and a custom WooCommerce shopping experience.",
+    image: "/sofeena.png",
+    bg: "#d9dcdb",
+  },
+  {
+    title: "Jati Corporate Services",
+    description:
+      "A website revamp for a Malaysian corporate services firm, with a monochrome editorial design, client-editable services, and live Google reviews.",
+    image: "/jati.png",
+    bg: "#0a0a0a",
+  },
 ];
 
 const CARD_W      = 55;   // vw  (narrower, portrait-ish like the reference)
 const GAP         = 5;    // vw
 const TRACK_PAD   = 9;    // vw
 const TRACK_SHIFT = (projects.length - 1) * (CARD_W + GAP);
-const RUNWAY_VH   = 280;
+const RUNWAY_VH   = 370;  // scales with project count to keep scroll pace
 
 interface WorkContentProps {
   theme: "light" | "dark";
@@ -205,7 +219,7 @@ function WorkContent({
             );
           })}
 
-          {/* ── 5th Item: Full Catalogue CTA Card ────────────────────────────────────── */}
+          {/* ── Final Item: Full Catalogue CTA Card ────────────────────────────────────── */}
           <div
             className="group flex-none flex flex-col justify-center"
             style={{ width: `${CARD_W}vw`, maxWidth: "700px" }}

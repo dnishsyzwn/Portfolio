@@ -114,6 +114,60 @@ const CATALOGUE_PROJECTS: CatalogueProject[] = [
     liveUrl: "https://gocarry.com",
     githubUrl: "https://github.com/dnishsyzwn",
   },
+  {
+    id: "sofeena",
+    number: "07",
+    title: "Sofeena",
+    category: "Client · Bridal E-Commerce",
+    year: "2026",
+    description:
+      "A bridal e-commerce store built for a client, with an interactive 3D clothing rail, shoppable styled looks, and a custom WooCommerce shopping experience.",
+    tech: ["WordPress", "WooCommerce", "PHP", "Three.js"],
+    image: "/sofeena.png",
+    bg: "#d9dcdb",
+    side: "left",
+    liveUrl: "https://sofeena.com",
+  },
+  {
+    id: "jati",
+    number: "08",
+    title: "Jati Corporate Services",
+    category: "Client · Corporate Website Revamp",
+    year: "2026",
+    description:
+      "A website revamp for a Malaysian corporate services firm, with a monochrome editorial design, client-editable services, and live Google reviews.",
+    tech: ["WordPress", "PHP", "JavaScript", "Google Places API"],
+    image: "/jati.png",
+    bg: "#0a0a0a",
+    side: "right",
+    liveUrl: "https://jaticorporateservices.my",
+  },
+  {
+    id: "streetwear",
+    number: "09",
+    title: "Streetwear Showcase",
+    category: "Personal · Fashion Storefront",
+    year: "2026",
+    description:
+      "A personal dark editorial streetwear storefront concept, with a full-screen hero, mega menu, product carousel, and scroll-driven motion.",
+    tech: ["WordPress", "PHP", "JavaScript", "Lenis"],
+    image: "/streetwear.png",
+    bg: "#0d0d0d",
+    side: "left",
+  },
+  {
+    id: "devdash",
+    number: "10",
+    title: "DnishDev",
+    category: "Personal · Freelance Workspace",
+    year: "2026",
+    description:
+      "A personal freelance workspace for tracking client projects, payments, deadlines, tasks, and invoices in one place.",
+    tech: ["Next.js", "TypeScript", "Tailwind CSS", "Supabase"],
+    image: "/devdash.png",
+    bg: "#f3f3f8",
+    side: "right",
+  },
 ];
 
 /* ─────────────────────────────────────────────────────────────────────────
