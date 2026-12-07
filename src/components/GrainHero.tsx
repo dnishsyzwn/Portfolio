@@ -28,6 +28,7 @@ uniform vec2 uRes;
 uniform float uTime;
 uniform sampler2D uText;
 uniform sampler2D uTrail;
+uniform float uWipe; // 0 = hero intact, 1 = fully dissolved (scroll-driven)
 varying vec2 vUv;
 
 float hash(vec2 p) {
@@ -154,8 +155,18 @@ void main() {
   vec3 ink = vec3(0.975) - (speck - 0.5) * 0.12; // shimmering speckle inside the letters
   col = mix(col, ink, mask);
 
+  // ── Scroll wipe ─────────────────────────────────────────────────
+  // A ragged dissolve front rises from the bottom as you scroll. Near the
+  // front, 6px blocks and finer 3px cells drop out at random, so the edge
+  // breaks up into particles; below it everything is gone (transparent),
+  // revealing the next section's background behind the canvas.
+  vec2 block = floor(fc / 6.0);
+  float ragged = (noise(block * 0.07 + vec2(0.0, uTime * 0.25)) - 0.5) * 0.22;
+  float wipeJitter = (hash(block * 1.7 + 4.2) - 0.5) * 0.10 + (hash(bgCell * 1.3 + 9.1) - 0.5) * 0.08;
+  float front = uWipe * 1.55 - 0.3; // starts below the screen, clears the top just before the end
+  float keep = step(front, uv.y + ragged + wipeJitter);
 
-  gl_FragColor = vec4(col, 1.0);
+  gl_FragColor = vec4(col * keep, keep); // premultiplied alpha
 }`;
 
 function compile(gl: WebGLRenderingContext, type: number, src: string) {
@@ -170,16 +181,21 @@ function compile(gl: WebGLRenderingContext, type: number, src: string) {
 }
 
 export default function GrainHero() {
+  const runwayRef = useRef<HTMLDivElement | null>(null);
   const sectionRef = useRef<HTMLElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const overlayRef = useRef<HTMLDivElement | null>(null);
   const [glFailed, setGlFailed] = useState(false);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     const section = sectionRef.current;
-    if (!canvas || !section) return;
+    const runway = runwayRef.current;
+    const overlay = overlayRef.current;
+    if (!canvas || !section || !runway || !overlay) return;
 
-    const gl = canvas.getContext("webgl", { antialias: false, alpha: false, powerPreference: "high-performance" });
+    // Alpha so the scroll wipe can dissolve the hero into the page behind it.
+    const gl = canvas.getContext("webgl", { antialias: false, alpha: true, premultipliedAlpha: true, powerPreference: "high-performance" });
     if (!gl) { setGlFailed(true); return; }
 
     const vs = compile(gl, gl.VERTEX_SHADER, VERT);
@@ -201,6 +217,7 @@ export default function GrainHero() {
 
     const uRes = gl.getUniformLocation(prog, "uRes");
     const uTime = gl.getUniformLocation(prog, "uTime");
+    const uWipe = gl.getUniformLocation(prog, "uWipe");
     gl.uniform1i(gl.getUniformLocation(prog, "uText"), 0);
     gl.uniform1i(gl.getUniformLocation(prog, "uTrail"), 1);
 
@@ -334,9 +351,33 @@ export default function GrainHero() {
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let time = 12;
+    const smooth = (a: number, b: number, x: number) => {
+      const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+      return t * t * (3 - 2 * t);
+    };
+    // Scroll progress through the pinned runway (0 at the top, 1 when it ends).
+    let navDark = true;
+    const readWipe = () => {
+      const r = runway.getBoundingClientRect();
+      const travel = r.height - window.innerHeight;
+      const p = travel > 0 ? Math.min(1, Math.max(0, -r.top / travel)) : 0;
+      // Overlay copy fades out early, before the front reaches it.
+      overlay.style.opacity = String(1 - smooth(0.08, 0.4, p));
+      // Once the hero is mostly gone, let the nav switch to its light-section style,
+      // and let clicks fall through to the Work section revealed underneath.
+      const dark = p < 0.6;
+      if (dark !== navDark) {
+        navDark = dark;
+        section.dataset.navDark = dark ? "true" : "false";
+        section.style.pointerEvents = dark ? "" : "none";
+        window.dispatchEvent(new Event("scroll")); // nudge the Topbar to re-read sections
+      }
+      return smooth(0.02, 1, p);
+    };
     const render = () => {
       stepTrail();
       gl.uniform1f(uTime, time);
+      gl.uniform1f(uWipe, readWipe());
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
 
@@ -375,22 +416,28 @@ export default function GrainHero() {
   }, []);
 
   return (
-    <section ref={sectionRef} id="top" data-nav-dark="true" className={styles.hero} aria-label="Introduction">
-      <canvas ref={canvasRef} className={styles.canvas} aria-hidden="true" />
-      {glFailed && <div className={styles.fallbackWord} aria-hidden="true">{WORD}</div>}
+    // The runway gives the pinned hero scroll distance to dissolve over; its
+    // background matches the top of the Work section, so the hand-off is seamless.
+    <div ref={runwayRef} id="top" className={styles.runway}>
+      <section ref={sectionRef} data-nav-dark="true" className={`${styles.hero} ${glFailed ? styles.fallback : ""}`} aria-label="Introduction">
+        <canvas ref={canvasRef} className={styles.canvas} aria-hidden="true" />
+        {glFailed && <div className={styles.fallbackWord} aria-hidden="true">{WORD}</div>}
 
-      <h1 className="sr-only">Danish Syazwan — Full-Stack Developer</h1>
+        <h1 className="sr-only">Danish Syazwan — Full-Stack Developer</h1>
 
-      {/* Sits on the nav's top row, in the 50% column of the shared grid. */}
-      <div className={styles.colAbout}>
-        <p>Danish Syazwan</p>
-        <p>Full-Stack Developer</p>
-        <p className={styles.gap}>Systems with soul.</p>
-        <p>Code that breathes.</p>
-      </div>
+        <div ref={overlayRef} className={styles.overlay}>
+          {/* Sits on the nav's top row, in the 50% column of the shared grid. */}
+          <div className={styles.colAbout}>
+            <p>Danish Syazwan</p>
+            <p>Full-Stack Developer</p>
+            <p className={styles.gap}>Systems with soul.</p>
+            <p>Code that breathes.</p>
+          </div>
 
-      <a href="#work" className={styles.scroll}>(Scroll)</a>
-      <span className={styles.index}>/01</span>
-    </section>
+          <a href="#work" className={styles.scroll}>(Scroll)</a>
+          <span className={styles.index}>/01</span>
+        </div>
+      </section>
+    </div>
   );
 }
