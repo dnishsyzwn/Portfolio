@@ -49,6 +49,7 @@ export default function Footer() {
               <h2>Connect</h2>
               <a href="https://github.com/dnishsyzwn" target="_blank" rel="noopener noreferrer">GitHub <ArrowUpRight /></a>
               <a href="https://www.linkedin.com/in/danish-syazwan-109725339/" target="_blank" rel="noopener noreferrer">LinkedIn <ArrowUpRight /></a>
+              <a href="https://www.threads.com/@dnishdev" target="_blank" rel="noopener noreferrer">Threads <ArrowUpRight /></a>
               <Link href="/contact">Contact <ArrowUpRight /></Link>
             </div>
           </nav>

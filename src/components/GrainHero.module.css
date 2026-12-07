@@ -1,0 +1,85 @@
+.hero {
+  position: relative;
+  width: 100%;
+  height: 100svh;
+  min-height: 560px;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 70% 40%, #5a5a5a 0%, #1a1a1a 45%, #050505 100%);
+  color: #fff;
+  font-family: "Inter Tight", var(--font-sans);
+  font-weight: 600;
+  font-size: clamp(13px, 1.12vw, 17px);
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.hero p {
+  margin: 0;
+}
+
+.colAbout {
+  position: absolute;
+  /* Same top inset as the nav row so the copy reads as part of the header grid. */
+  top: clamp(12px, 1.1vw, 18px);
+  left: 50%;
+  z-index: 1;
+}
+
+.gap {
+  margin-top: 1.1em !important;
+}
+
+.scroll,
+.index {
+  position: absolute;
+  bottom: clamp(12px, 1.1vw, 18px);
+  z-index: 1;
+  color: #fff;
+}
+
+.scroll {
+  left: clamp(12px, 1.1vw, 18px);
+  transition: opacity 0.2s ease;
+}
+
+.scroll:hover {
+  opacity: 0.65;
+}
+
+.index {
+  right: clamp(12px, 1.1vw, 18px);
+}
+
+.fallbackWord {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: "Inter Tight", var(--font-sans);
+  font-weight: 800;
+  font-size: 22vw;
+  letter-spacing: -0.035em;
+  color: #f8f8f8;
+}
+
+@media (max-width: 767px) {
+  .colAbout {
+    left: 16px;
+    right: 16px;
+    top: auto;
+    bottom: 64px;
+  }
+
+  .hero {
+    font-size: 14px;
+  }
+}

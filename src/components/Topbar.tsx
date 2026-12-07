@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState, type MouseEvent, type KeyboardEvent } from "react";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, Github, Linkedin } from "lucide-react";
-import LogoIcon from "@/components/LogoIcon";
+import { ArrowUpRight, AtSign, Github, Linkedin } from "lucide-react";
+import Wordmark from "@/components/Wordmark";
 import { lockPageScroll } from "@/lib/scroll-lock";
 import { SHOW_PRICING_LINKS } from "@/config/navigation";
 import styles from "./Topbar.module.css";
@@ -51,6 +51,10 @@ export default function Topbar() {
         const workRect = work?.getBoundingClientRect();
         const servicesRect = services?.getBoundingClientRect();
         const stackRect = stack?.getBoundingClientRect();
+        // Dark hero sections (data-nav-dark) flip the nav to light-on-dark while under it.
+        const darkHero = document.querySelector<HTMLElement>("[data-nav-dark='true']");
+        const darkHeroRect = darkHero?.getBoundingClientRect();
+        if (darkHeroRect && darkHeroRect.top <= 60 && darkHeroRect.bottom > 60) darkness = 1;
         if (workRect && workRect.top <= 0 && workRect.bottom > 0) {
           const runway = workRect.height - window.innerHeight;
           if (runway > 0 && window.innerWidth >= 768) {
@@ -68,9 +72,11 @@ export default function Topbar() {
       if (Math.abs(darkness - lastDarkness) < .005) return;
       lastDarkness = darkness;
       const dark = darkness > .5;
-      header.style.setProperty("--nav-title-color", `rgb(${Math.round(13 + 242 * darkness)},${Math.round(39 + 216 * darkness)},${Math.round(68 + 187 * darkness)})`);
-      header.style.setProperty("--nav-surface", dark ? "#0b1c2ed9" : "#eef3f9");
-      header.style.setProperty("--nav-border", dark ? "#ffffff26" : "#1b4c7826");
+      // Monochrome: near-black ink on light sections, white on dark ones.
+      const ink = Math.round(10 + 245 * darkness);
+      header.style.setProperty("--nav-title-color", `rgb(${ink},${ink},${ink})`);
+      header.style.setProperty("--nav-surface", dark ? "#0a0a0ab8" : "#f5f5f5cc");
+      header.style.setProperty("--nav-border", dark ? "#ffffff1a" : "#0000001a");
       header.style.setProperty("--nav-shadow", dark ? "0 4px 20px #0004" : "0 1px 5px #1b4c7814");
     };
     const schedule = () => { if (frame === null) frame = requestAnimationFrame(update); };
@@ -155,39 +161,56 @@ export default function Topbar() {
       <div className={styles.row}>
         <div className={styles.brand}>
           <a href="/" aria-label="Danish Syazwan Portfolio Home" onClick={event => handleNavClick("/#top", event)}>
-            <LogoIcon className="h-7 w-7 md:h-8 md:w-8" /><span className={styles.brandName}>.Syazwan</span>
+            <Wordmark className={styles.logo} />
           </a>
         </div>
-        <div ref={menuRef} className={styles.menuAnchor}>
-          <div className={styles.menu} data-open={isOpen} role={isOpen ? "dialog" : undefined} aria-modal={isOpen ? true : undefined} aria-label={isOpen ? "Site menu" : undefined}>
+
+        <div className={styles.slot}>
+          {/* Top of page (desktop): links laid out as a type column. Hidden via CSS once scrolled. */}
+          <nav className={styles.inline} aria-label="Primary navigation">
+            {NAV_ITEMS.map(item => <a key={item.id} href={item.href} className={styles.inlineLink}
+              aria-current={activeId === item.id ? item.href.startsWith("/#") ? "location" : "page" : undefined}
+              onClick={event => handleNavClick(item.href, event)}>
+              <span className={styles.roll} data-text={item.label}><span>{item.label}</span></span>
+            </a>)}
+          </nav>
+
+          {/* Scrolled (desktop) and mobile: the column folds into a MENU toggle with a panel. */}
+          <div ref={menuRef} className={styles.menu} data-open={isOpen} role={isOpen ? "dialog" : undefined} aria-modal={isOpen ? true : undefined} aria-label={isOpen ? "Site menu" : undefined}>
             <button ref={triggerRef} type="button" className={styles.trigger} aria-expanded={isOpen} aria-controls="site-navigation-panel"
               aria-label={isOpen ? "Close menu" : "Open menu"} onClick={() => setIsOpen(previous => !previous)} onKeyDown={handleTriggerKey}>
-              <span className={styles.triggerLabel}>Menu</span><span className={styles.burger} aria-hidden="true"><span /><span /></span>
+              <span className={styles.triggerMark} aria-hidden="true" />
+              <span className={styles.roll} data-text={isOpen ? "Close" : "Menu"}><span>{isOpen ? "Close" : "Menu"}</span></span>
             </button>
             <div id="site-navigation-panel" className={styles.disclosure} inert={!isOpen}>
-              <div className={styles.contentClip}>
-                <div className={styles.menuScroll} data-lenis-prevent>
-                  <nav className={styles.links} aria-label="Primary navigation">
-                    {NAV_ITEMS.map(item => <a key={item.id} href={item.href} className={styles.navLink}
-                      aria-current={activeId === item.id ? item.href.startsWith("/#") ? "location" : "page" : undefined}
-                      onClick={event => handleNavClick(item.href, event)}>
-                      <span className={styles.cubeSlot} aria-hidden="true"><span className={styles.cube}>{Array.from({ length: 6 }, (_, index) => <span key={index} />)}</span></span>
-                      <span className={styles.navLabel}>{item.label}</span><ArrowUpRight className={styles.navArrow} size={14} aria-hidden="true" />
-                    </a>)}
-                  </nav>
-                  <div className={styles.contactLinks}>
-                    <p className={styles.email}>danish.syazwan2005@gmail.com</p>
-                    <div className={styles.socialLinks}>
-                      <a href="https://github.com/dnishsyzwn" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)" title="GitHub" onClick={() => closeMenu()}><Github size={20} aria-hidden="true" /></a>
-                      <a href="https://www.linkedin.com/in/danish-syazwan-109725339/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn (opens in a new tab)" title="LinkedIn" onClick={() => closeMenu()}><Linkedin size={20} aria-hidden="true" /></a>
-                    </div>
+              <div className={styles.menuScroll} data-lenis-prevent>
+                <nav className={styles.links} aria-label="Site menu">
+                  {NAV_ITEMS.map(item => <a key={item.id} href={item.href} className={styles.navLink}
+                    aria-current={activeId === item.id ? item.href.startsWith("/#") ? "location" : "page" : undefined}
+                    onClick={event => handleNavClick(item.href, event)}>
+                    <span>{item.label}</span><ArrowUpRight className={styles.navArrow} size={20} aria-hidden="true" />
+                  </a>)}
+                </nav>
+                <div className={styles.contactLinks}>
+                  <p className={styles.email}>danish.syazwan2005@gmail.com</p>
+                  <div className={styles.socialLinks}>
+                    <a href="https://github.com/dnishsyzwn" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)" title="GitHub" onClick={() => closeMenu()}><Github size={18} aria-hidden="true" /></a>
+                    <a href="https://www.linkedin.com/in/danish-syazwan-109725339/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn (opens in a new tab)" title="LinkedIn" onClick={() => closeMenu()}><Linkedin size={18} aria-hidden="true" /></a>
+                    {/* Threads' mark is a stylised "@", so AtSign keeps it in the same outline family. */}
+                    <a href="https://www.threads.com/@dnishdev" target="_blank" rel="noopener noreferrer" aria-label="Threads (opens in a new tab)" title="Threads" onClick={() => closeMenu()}><AtSign size={18} aria-hidden="true" /></a>
                   </div>
                 </div>
               </div>
             </div>
           </div>
         </div>
-        <div className={styles.cta}><a href="/contact" onClick={() => closeMenu()}>Let&apos;s Talk</a></div>
+
+        <div className={styles.cta}>
+          <a href="/contact" onClick={() => closeMenu()}>
+            <span className={styles.roll} data-text="Let's Talk"><span>Let&apos;s Talk</span></span>
+            <ArrowUpRight className={styles.ctaArrow} aria-hidden="true" />
+          </a>
+        </div>
       </div>
     </header>
   );

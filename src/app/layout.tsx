@@ -80,11 +80,11 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: "/icon.svg?v=2", type: "image/svg+xml" },
-      { url: "/favicon.ico?v=2", sizes: "32x32" },
+      { url: "/favicon.ico?v=3", sizes: "16x16 32x32 48x48" },
+      { url: "/icon-192.png?v=3", type: "image/png", sizes: "192x192" },
     ],
-    shortcut: "/favicon.ico?v=2",
-    apple: "/apple-icon.png?v=2",
+    shortcut: "/favicon.ico?v=3",
+    apple: "/apple-icon.png?v=3",
   },
 };
 
@@ -111,6 +111,7 @@ const jsonLd = {
         sameAs: [
           "https://github.com/dnishsyzwn",
           "https://www.linkedin.com/in/danish-syazwan-109725339/",
+          "https://www.threads.com/@dnishdev",
         ],
         knowsAbout: [
           "Full-Stack Development",
