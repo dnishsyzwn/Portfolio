@@ -79,7 +79,8 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 // Thumbnail crops, used when a project has no thumbs of its own: close-up
 // crops of its screenshot ([x%, y%] focus points).
 const CROPS: [number, number][] = [
-  [0, 0], [100, 0], [30, 45], [80, 60], [0, 100], [100, 100], [50, 20],
+  // The first three are the ones phones show, so they sit on content, not corners.
+  [30, 45], [50, 20], [80, 60], [0, 0], [100, 0], [0, 100], [100, 100],
 ];
 
 /* ── Text animation helpers ─────────────────────────────────────────────── */
@@ -139,13 +140,13 @@ function Intro({ cover, reduce }: { cover: MotionValue<number>; reduce: boolean 
   return (
     <div className="sticky top-0 z-0 h-[100svh] w-full overflow-hidden bg-[#050505]">
       <motion.div
-        className="grid h-full w-full origin-top grid-cols-1 content-center items-center gap-10 px-[clamp(12px,1.1vw,18px)] py-24 text-white md:grid-cols-2 md:gap-6"
+        className="grid h-full w-full origin-top grid-cols-1 content-center items-center gap-6 px-[clamp(12px,1.1vw,18px)] py-24 text-white md:grid-cols-2 md:gap-6"
         style={{ scale, y }}
         initial="hidden"
         whileInView="shown"
         viewport={{ amount: 0.5, once: true }}
       >
-        <h2 id="projects-heading" className="font-extrabold uppercase leading-[0.85] tracking-[-0.045em] text-[clamp(56px,11vw,200px)]" style={FONT}>
+        <h2 id="projects-heading" className="font-extrabold uppercase leading-[0.85] tracking-[-0.045em] text-[clamp(56px,11vw,200px)] max-md:text-[18.5vw]" style={FONT}>
           <RisingText text="Projects" />
         </h2>
 
@@ -188,6 +189,8 @@ function ProjectPanel({ project, reduce }: { project: Project; reduce: boolean }
     ? project.thumbs.map((src) => ({ src, pos: "center", size: "cover" }))
     : CROPS.map(([x, y]) => ({ src: project.image, pos: `${x}% ${y}%`, size: "240%" }));
 
+  const longest = Math.max(...project.title.split(" ").map((w) => w.length));
+
   const meta = ([
     ["Type", project.category],
     ["Year", project.year],
@@ -213,8 +216,8 @@ function ProjectPanel({ project, reduce }: { project: Project; reduce: boolean }
 
       {/* Title (page-speed layer) */}
       <h3
-        className="absolute left-[clamp(12px,1.6vw,28px)] right-[clamp(12px,1.6vw,28px)] top-[clamp(56px,7vw,96px)] font-extrabold uppercase leading-[0.82] tracking-[-0.05em] text-[clamp(64px,13vw,240px)]"
-        style={FONT}
+        className="absolute left-[clamp(12px,1.6vw,28px)] right-[clamp(12px,1.6vw,28px)] top-[clamp(56px,7vw,96px)] font-extrabold uppercase leading-[0.82] tracking-[-0.05em] [--base:clamp(40px,13vw,240px)] max-md:top-[76px] max-md:[--base:24vw]"
+        style={{ ...FONT, fontSize: `min(var(--base), calc((100vw - 32px) / ${longest * 0.7}))` }}
       >
         <RisingText text={project.title} />
       </h3>
@@ -227,7 +230,7 @@ function ProjectPanel({ project, reduce }: { project: Project; reduce: boolean }
               key={i}
               custom={i}
               variants={thumbIn}
-              className={`aspect-[4/3] w-[clamp(70px,7.4vw,126px)] shrink-0 overflow-hidden bg-neutral-900 shadow-[0_10px_30px_rgba(0,0,0,0.45)] ${i > 3 ? "hidden md:block" : ""}`}
+              className={`aspect-[4/3] w-[clamp(96px,7.4vw,126px)] max-md:w-[27vw] shrink-0 overflow-hidden bg-neutral-900 shadow-[0_10px_30px_rgba(0,0,0,0.45)] ${i > 2 ? "hidden md:block" : ""}`}
               style={{ backgroundImage: `url(${t.src})`, backgroundPosition: t.pos, backgroundSize: t.size }}
             />
           ))}
@@ -235,11 +238,11 @@ function ProjectPanel({ project, reduce }: { project: Project; reduce: boolean }
       </div>
 
       {/* Meta row (page-speed layer) */}
-      <div className="absolute inset-x-[clamp(12px,1.6vw,28px)] bottom-[calc(10svh+clamp(14px,1.6vw,26px))] flex flex-wrap items-end justify-between gap-y-3 text-[clamp(11px,0.9vw,15px)] font-semibold uppercase tracking-[-0.01em]" style={FONT}>
-        <div className="flex flex-wrap gap-x-[clamp(20px,3.4vw,56px)] gap-y-1">
+      <div className="absolute inset-x-[clamp(12px,1.6vw,28px)] bottom-[calc(10svh+clamp(20px,1.6vw,26px))] flex flex-wrap items-end justify-between gap-y-4 text-[clamp(11px,0.9vw,15px)] font-semibold uppercase tracking-[-0.01em]" style={FONT}>
+        <div className="flex flex-col gap-y-1.5 md:flex-row md:flex-wrap md:gap-x-[clamp(20px,3.4vw,56px)] md:gap-y-1">
           {meta.map(([k, v], i) => (
             <motion.p key={k} custom={i} variants={fadeUp} className="m-0">
-              <span className="text-white/55">{k}</span>&nbsp; {v}
+              <span className="inline-block min-w-[3.6em] text-white/55 md:min-w-0">{k}</span>&nbsp; {v}
             </motion.p>
           ))}
         </div>

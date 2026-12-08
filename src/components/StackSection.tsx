@@ -73,14 +73,43 @@ const depthAt = (spread: number) => -Math.max(0, 1 - spread) * DEPTH;
 const scaleAt = (spread: number) => PERSPECTIVE / (PERSPECTIVE - depthAt(spread));
 // Every tool appears exactly once, shared out over two rings (inner to
 // outer). Counts must add up to the number of tools.
-const RINGS = [
+type Ring = { spread: number; count: number };
+const RINGS: Ring[] = [
   { spread: 0.52, count: 9 },
   { spread: 1.0, count: 14 },
 ];
+// Phones: the screen is too narrow for rings to nest without crossing, so
+// every tool rides one tall square track of small chips round the message.
+const RINGS_MOBILE: Ring[] = [{ spread: 1.0, count: 23 }];
+const MOBILE_QUERY = "(max-width: 639px)";
+const CHIP_W = 100; // phone card size (px), matches the max-sm: classes below
+const CHIP_H = 34;
 const TWIST = 0.35; // radians each ring is turned relative to the one inside
-const CARDS = RINGS.flatMap(({ spread, count }, r) =>
-  Array.from({ length: count }, (_, i) => ({ angle: (i / count) * Math.PI * 2 + r * TWIST, spread })),
-).map((c, i) => ({ ...c, tool: TOOLS[(i * 7) % TOOLS.length] })); // 7 is coprime with 23: a mixed order, each tool once
+const PLANE_TILT_MOBILE = 12; // a gentler lean on phones keeps the near cards from blowing up
+const layout = (rings: Ring[]) =>
+  rings.flatMap(({ spread, count }, r) =>
+    Array.from({ length: count }, (_, i) => ({ ring: r, f: i / count + (r * TWIST) / (Math.PI * 2), angle: (i / count) * Math.PI * 2 + r * TWIST, spread })),
+  );
+/** A point on a rectangular track (half-size hw × hh), a 0–1 fraction of
+ *  the way round, clockwise from the top-left corner. Distance along the
+ *  track is counted in chip widths across and chip heights down, so wide,
+ *  short chips sit evenly whether they're on a side or the top. Returns
+ *  -1…1 units. */
+function squarePoint(hw: number, hh: number, f: number) {
+  const across = (2 * hw) / CHIP_W;
+  const down = (2 * hh) / CHIP_H;
+  let s = (((f % 1) + 1) % 1) * 2 * (across + down);
+  if (s < across) return { ux: -1 + (2 * s) / across, uy: -1 };
+  s -= across;
+  if (s < down) return { ux: 1, uy: -1 + (2 * s) / down };
+  s -= down;
+  if (s < across) return { ux: 1 - (2 * s) / across, uy: 1 };
+  s -= across;
+  return { ux: -1, uy: 1 - (2 * s) / down };
+}
+// 7 is coprime with 23: a mixed order, each tool once. Slot i always shows
+// the same tool; only where the slot sits changes between layouts.
+const SLOT_TOOLS = TOOLS.map((_, i) => TOOLS[(i * 7) % TOOLS.length]);
 
 const ORBIT_SECONDS = 120; // one full turn
 const SLOW = 0.15; // speed factor while a card is hovered
@@ -91,7 +120,7 @@ function Card({ tool }: { tool: Tool }) {
   // Everything coloured reads from --c, so each card takes its tool's brand colour.
   return (
     <div
-      className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[3px] border p-[clamp(10px,1vw,14px)] transition-[transform,border-color,box-shadow] duration-300 ease-out [border-color:color-mix(in_srgb,var(--c)_38%,transparent)] [box-shadow:0_18px_40px_rgba(0,0,0,0.55),0_0_0_rgba(0,0,0,0)] group-hover/slot:scale-[1.1] group-hover/slot:[border-color:var(--c)] group-hover/slot:[box-shadow:0_18px_40px_rgba(0,0,0,0.55),0_0_36px_color-mix(in_srgb,var(--c)_55%,transparent)]"
+      className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[3px] border p-[clamp(10px,1vw,14px)] max-sm:flex-row max-sm:items-center max-sm:justify-start max-sm:gap-2 max-sm:px-2 max-sm:py-0 transition-[transform,border-color,box-shadow] duration-300 ease-out [border-color:color-mix(in_srgb,var(--c)_38%,transparent)] [box-shadow:0_18px_40px_rgba(0,0,0,0.55),0_0_0_rgba(0,0,0,0)] group-hover/slot:scale-[1.1] group-hover/slot:[border-color:var(--c)] group-hover/slot:[box-shadow:0_18px_40px_rgba(0,0,0,0.55),0_0_36px_color-mix(in_srgb,var(--c)_55%,transparent)]"
       style={{
         ["--c" as string]: tool.color,
         background:
@@ -100,12 +129,12 @@ function Card({ tool }: { tool: Tool }) {
     >
       {/* Soft colour bloom in the far corner */}
       <span
-        className="pointer-events-none absolute -bottom-8 -right-8 h-24 w-24 rounded-full opacity-40 blur-2xl transition-opacity duration-300 group-hover/slot:opacity-80"
+        className="pointer-events-none absolute -bottom-8 -right-8 h-24 w-24 rounded-full max-sm:-bottom-6 max-sm:h-14 max-sm:w-14 opacity-40 blur-2xl transition-opacity duration-300 group-hover/slot:opacity-80"
         style={{ background: "var(--c)" }}
         aria-hidden="true"
       />
-      <div className="relative flex items-start justify-between gap-2">
-        <span className="grid h-[clamp(22px,2.1vw,30px)] w-[clamp(22px,2.1vw,30px)] place-items-center">
+      <div className="relative flex items-start justify-between gap-2 max-sm:shrink-0">
+        <span className="grid h-[clamp(22px,2.1vw,30px)] w-[clamp(22px,2.1vw,30px)] place-items-center max-sm:h-4 max-sm:w-4">
           {tool.logo && logoOk ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -121,13 +150,13 @@ function Card({ tool }: { tool: Tool }) {
             </span>
           )}
         </span>
-        <span className="text-right text-[9px] font-semibold uppercase leading-tight tracking-[0.02em] opacity-0 transition-opacity duration-300 group-hover/slot:opacity-100" style={{ ...FONT, color: "color-mix(in srgb, var(--c) 80%, white)" }}>
+        <span className="text-right text-[9px] font-semibold uppercase leading-tight tracking-[0.02em] opacity-0 max-sm:hidden transition-opacity duration-300 group-hover/slot:opacity-100" style={{ ...FONT, color: "color-mix(in srgb, var(--c) 80%, white)" }}>
           {tool.group}
         </span>
       </div>
       <div className="relative flex items-center gap-1.5">
-        <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: "var(--c)" }} aria-hidden="true" />
-        <span className="min-w-0 text-[clamp(10px,0.85vw,13px)] font-bold uppercase leading-[1.05] tracking-[-0.02em] text-white" style={FONT}>
+        <span className="h-1.5 w-1.5 shrink-0 rounded-full max-sm:hidden" style={{ background: "var(--c)" }} aria-hidden="true" />
+        <span className={`min-w-0 text-[clamp(10px,0.85vw,13px)] font-bold uppercase leading-[1.05] tracking-[-0.02em] text-white ${tool.name.split(" ").some((w) => w.length > 9) ? "max-sm:text-[8px]" : "max-sm:text-[9px]"}`} style={FONT}>
           {tool.name}
         </span>
       </div>
@@ -156,15 +185,34 @@ export default function StackSection() {
     // enough that its projected top and bottom sit evenly around the message
     // (which stays at the plane's centre).
     const nudge = new Map<number, number>();
+    const mq = window.matchMedia(MOBILE_QUERY);
+    let cards = layout(RINGS);
+    let tiltDeg = PLANE_TILT;
+    let square = false; // phones: chips run round a square track
     const size = () => {
       const w = section.clientWidth;
       const h = section.clientHeight;
-      // Keep the rings from stretching into long ovals on wide screens.
-      rimX = Math.min(w * 0.41, h * 0.74);
-      rimY = h * 0.37;
-      const t = (PLANE_TILT * Math.PI) / 180;
+      const rings = mq.matches ? RINGS_MOBILE : RINGS;
+      cards = layout(rings);
+      tiltDeg = mq.matches ? PLANE_TILT_MOBILE : PLANE_TILT;
+      section.style.setProperty("--tilt", `${tiltDeg}deg`);
+      const t = (tiltDeg * Math.PI) / 180;
+      if (mq.matches) {
+        // Phones: rings clear the corner labels, and chips stay fully on
+        // screen even near the bottom, where the lean makes them biggest.
+        rimY = h / 2 - 96;
+        const near = PERSPECTIVE / (PERSPECTIVE - rimY * Math.sin(t));
+        rimX = (w / 2 - (CHIP_W / 2) * near - 6) / near;
+        square = true;
+      } else {
+        // Keep the rings from stretching into long ovals on wide screens.
+        rimX = Math.min(w * 0.41, h * 0.74);
+        rimY = h * 0.37;
+        square = false;
+      }
+      nudge.clear();
       const project = (y: number) => (y * Math.cos(t) * PERSPECTIVE) / (PERSPECTIVE - y * Math.sin(t));
-      for (const { spread } of RINGS) {
+      for (const { spread } of rings) {
         const r = spread * rimY;
         let lo = -r;
         let hi = 0;
@@ -182,14 +230,22 @@ export default function StackSection() {
     const tilt = { x: 0, y: 0, tx: 0, ty: 0 };
 
     const draw = () => {
-      globe.style.transform = `rotateX(${(PLANE_TILT - tilt.y * 5).toFixed(2)}deg) rotateY(${(tilt.x * 6).toFixed(2)}deg)`;
-      for (let i = 0; i < CARDS.length; i++) {
+      globe.style.transform = `rotateX(${(tiltDeg - tilt.y * 5).toFixed(2)}deg) rotateY(${(tilt.x * 6).toFixed(2)}deg)`;
+      for (let i = 0; i < cards.length; i++) {
         const el = slotRefs.current[i];
         if (!el) continue;
-        const c = CARDS[i];
-        const a = c.angle + spin;
-        const cos = Math.cos(a);
-        const sin = Math.sin(a);
+        const c = cards[i];
+        let cos: number;
+        let sin: number;
+        if (square) {
+          const p = squarePoint(rimX, rimY, c.f + spin / (Math.PI * 2));
+          cos = p.ux;
+          sin = p.uy;
+        } else {
+          const a = c.angle + spin;
+          cos = Math.cos(a);
+          sin = Math.sin(a);
+        }
         const z = depthAt(c.spread);
         // Push deeper rings out by exactly what perspective pulls them in, so
         // rings land where planned on screen while inner cards still shrink.
@@ -197,7 +253,7 @@ export default function StackSection() {
         const x = cos * c.spread * rimX * k;
         const y = (sin * c.spread * rimY + (nudge.get(c.spread) ?? 0)) * k;
         // Every card leans the same small amount towards the centre.
-        const lean = TIP * 0.6;
+        const lean = TIP * (square ? 0.35 : 0.6);
         el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) rotateY(${(-cos * lean).toFixed(2)}deg) rotateX(${(sin * lean).toFixed(2)}deg)`;
         el.style.opacity = "1";
         el.style.pointerEvents = "auto";
@@ -208,6 +264,8 @@ export default function StackSection() {
     const ro = new ResizeObserver(() => { size(); draw(); });
     ro.observe(section);
     if (reduce) return () => ro.disconnect();
+    // (A switch across the phone breakpoint also resizes the section, so the
+    // ResizeObserver above re-lays the rings out.)
 
     const onPointer = (e: PointerEvent) => {
       const r = section.getBoundingClientRect();
@@ -265,14 +323,14 @@ export default function StackSection() {
       {/* Sunflower of cards */}
       <div className="absolute inset-0" style={{ perspective: `${PERSPECTIVE}px` }} aria-hidden="true">
         <div ref={globeRef} className="absolute left-1/2 top-1/2 h-0 w-0" style={{ transformStyle: "preserve-3d" }}>
-          {CARDS.map((card, i) => (
+          {SLOT_TOOLS.map((tool, i) => (
             <div
               key={i}
               ref={(el) => { slotRefs.current[i] = el; }}
               data-card
-              className="group/slot absolute -ml-[clamp(54px,5.2vw,80px)] -mt-[clamp(34px,3.3vw,50px)] h-[clamp(68px,6.6vw,100px)] w-[clamp(108px,10.4vw,160px)] opacity-0 will-change-transform"
+              className="group/slot absolute -ml-[clamp(54px,5.2vw,80px)] -mt-[clamp(34px,3.3vw,50px)] h-[clamp(68px,6.6vw,100px)] w-[clamp(108px,10.4vw,160px)] opacity-0 will-change-transform max-sm:-ml-[50px] max-sm:-mt-[17px] max-sm:h-[34px] max-sm:w-[100px]"
             >
-              <Card tool={card.tool} />
+              <Card tool={tool} />
             </div>
           ))}
         </div>
@@ -280,8 +338,8 @@ export default function StackSection() {
 
       {/* Soft dark pool behind the message */}
       <div
-        className="pointer-events-none absolute inset-0"
-        style={{ background: "radial-gradient(ellipse 22% 16% at 50% 50%, rgba(5,5,5,0.95) 0%, rgba(5,5,5,0.7) 55%, rgba(5,5,5,0) 100%)" }}
+        className="pointer-events-none absolute inset-0 max-sm:[--pool:56%_9%] [--pool:22%_16%]"
+        style={{ background: "radial-gradient(ellipse var(--pool) at 50% 50%, rgba(5,5,5,0.95) 0%, rgba(5,5,5,0.7) 55%, rgba(5,5,5,0) 100%)" }}
         aria-hidden="true"
       />
 
@@ -294,7 +352,7 @@ export default function StackSection() {
         </span>
         <span>2</span>
       </div>
-      <div className="pointer-events-none absolute inset-x-[clamp(12px,1.1vw,18px)] bottom-[clamp(12px,1.1vw,18px)] flex justify-between text-[clamp(11px,0.9vw,14px)] font-semibold uppercase text-white/45" style={FONT}>
+      <div className="pointer-events-none absolute inset-x-[clamp(12px,1.1vw,18px)] bottom-[clamp(12px,1.1vw,18px)] flex justify-between text-[clamp(11px,0.9vw,14px)] max-sm:text-[9.5px] font-semibold uppercase text-white/45" style={FONT}>
         <span>{GROUPS.join(" · ")}</span>
         <span className="hidden sm:inline">Hover a card to slow down</span>
       </div>
@@ -304,7 +362,7 @@ export default function StackSection() {
       <div className="pointer-events-none absolute inset-0" style={{ perspective: `${PERSPECTIVE}px` }}>
       <motion.div
         className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center"
-        style={{ transform: `rotateX(${PLANE_TILT}deg)` }}
+        style={{ transform: `rotateX(var(--tilt, ${PLANE_TILT}deg))` }}
         initial="hidden"
         whileInView="shown"
         viewport={{ once: true, amount: 0.5 }}
@@ -327,7 +385,7 @@ export default function StackSection() {
           </span>
           <span className="flex flex-col leading-tight">
             <span className="text-[14px] font-bold tracking-[-0.01em]" style={FONT}>Tools in rotation</span>
-            <span className="font-mono text-[10px] text-black/55">Frontend to e-commerce</span>
+            <span className="font-mono text-[10px] text-black/55 max-sm:hidden">Frontend to e-commerce</span>
           </span>
         </motion.div>
       </motion.div>
