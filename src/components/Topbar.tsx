@@ -5,12 +5,12 @@ import { usePathname } from "next/navigation";
 import { ArrowUpRight, AtSign, Github, Linkedin } from "lucide-react";
 import Wordmark from "@/components/Wordmark";
 import { lockPageScroll } from "@/lib/scroll-lock";
-import { SHOW_PRICING_LINKS } from "@/config/navigation";
+import { SHOW_CATALOGUE, SHOW_PRICING_LINKS } from "@/config/navigation";
 import styles from "./Topbar.module.css";
 
 const NAV_ITEMS = [
   { id: "home", label: "Home", href: "/#top" },
-  { id: "catalogue", label: "3D Catalogue", href: "/catalogue" },
+  ...(SHOW_CATALOGUE ? [{ id: "catalogue", label: "3D Catalogue", href: "/catalogue" }] : []),
   ...(SHOW_PRICING_LINKS ? [{ id: "pricing", label: "Pricing", href: "/pricing" }] : []),
   { id: "contact", label: "Contact", href: "/contact" },
 ];

@@ -1,8 +1,11 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
+  AnimatePresence,
   motion,
+  useIsPresent,
   useScroll,
   useTransform,
   useReducedMotion,
@@ -20,8 +23,8 @@ import {
 
    To use your own intro image: put it in /public (e.g. /public/projects-cover.jpg)
    and set PROJECTS_IMAGE to its path. Until then a placeholder frame shows.
-   Each project can also take `thumbs` (an array of image paths) for its
-   strip; without them the strip shows close-up crops of `image`.
+   Each project's `thumbs` are screenshots of different sections of the site,
+   4:3, in /public/projects/<name>/. Phones show the first three.
 ───────────────────────────────────────────────────────────────────────── */
 
 const PROJECTS_IMAGE: string | null = "/projects-cover.jpg";
@@ -36,13 +39,17 @@ interface Project {
   year: string;
   stack: string;
   liveUrl?: string;
-  thumbs?: string[];
+  thumbs: string[];
 }
+
+const shots = (name: string, count: number) =>
+  Array.from({ length: count }, (_, i) => `/projects/${name}/${i + 1}.jpg`);
 
 // Shown on the home page, in this order.
 const PROJECTS: Project[] = [
   {
     title: "Jati",
+    thumbs: shots("jati", 7),
     image: "/jati.png",
     category: "Corporate website",
     year: "2026",
@@ -51,6 +58,7 @@ const PROJECTS: Project[] = [
   },
   {
     title: "Streetwear Showcase",
+    thumbs: shots("streetwear", 7),
     image: "/streetwear.png",
     category: "Fashion storefront",
     year: "2026",
@@ -58,6 +66,7 @@ const PROJECTS: Project[] = [
   },
   {
     title: "Sofeena",
+    thumbs: shots("sofeena", 6),
     image: "/sofeena.png",
     category: "Bridal e-commerce",
     year: "2026",
@@ -66,6 +75,7 @@ const PROJECTS: Project[] = [
   },
   {
     title: "AutoDetail",
+    thumbs: shots("autodetail", 5),
     image: "/autodetail.png",
     category: "Luxury car detailing",
     year: "2026",
@@ -75,13 +85,6 @@ const PROJECTS: Project[] = [
 
 const FONT = { fontFamily: '"Inter Tight", var(--font-sans)' };
 const EASE = [0.22, 1, 0.36, 1] as const;
-
-// Thumbnail crops, used when a project has no thumbs of its own: close-up
-// crops of its screenshot ([x%, y%] focus points).
-const CROPS: [number, number][] = [
-  // The first three are the ones phones show, so they sit on content, not corners.
-  [30, 45], [50, 20], [80, 60], [0, 0], [100, 0], [0, 100], [100, 100],
-];
 
 /* ── Text animation helpers ─────────────────────────────────────────────── */
 
@@ -147,7 +150,7 @@ function Intro({ cover, reduce }: { cover: MotionValue<number>; reduce: boolean 
         viewport={{ amount: 0.5, once: true }}
       >
         <h2 id="projects-heading" className="font-extrabold uppercase leading-[0.85] tracking-[-0.045em] text-[clamp(56px,11vw,200px)] max-md:text-[18.5vw]" style={FONT}>
-          <RisingText text="Projects" />
+          <RisingText text="Projects I’ve built" />
         </h2>
 
         <motion.div variants={fadeUp} custom={2} className="relative aspect-[4/5] w-full overflow-hidden md:ml-auto md:w-[85%]">
@@ -168,6 +171,156 @@ function Intro({ cover, reduce }: { cover: MotionValue<number>; reduce: boolean 
   );
 }
 
+/* ── Hover preview ──────────────────────────────────────────────────────── */
+// The hovered thumbnail morphs into a large centred picture (and back again),
+// trailing faint copies of itself as motion blur. Everything that moves uses
+// only transform and opacity, so the graphics card can run it without
+// repainting. The thumbnails' outlines stay drawn on top, and the overlay
+// ignores the pointer, so the real thumbnails keep receiving the hover.
+
+type Box = { left: number; top: number; width: number; height: number };
+type Preview = { index: number; boxes: Box[] };
+
+const DURATION = 0.34;
+const CURVE = [0.22, 1, 0.36, 1] as const;
+// Motion-blur copies: how far each lags behind (seconds) and how strong it is.
+const TRAIL = [
+  { lag: 0.022, opacity: 0.35 },
+  { lag: 0.044, opacity: 0.2 },
+];
+
+/** Slightly smaller than the screen, centred, in the thumbnails' 4:3 shape. */
+function largeBox(): Box {
+  const width = Math.min(window.innerWidth * 0.84, (window.innerHeight * 0.86 * 4) / 3);
+  const height = (width * 3) / 4;
+  return { width, height, left: (window.innerWidth - width) / 2, top: (window.innerHeight - height) / 2 };
+}
+
+/** All the sections side by side, slid to the chosen one, so switching glides. */
+function Filmstrip({ shots, index, lag = 0, reduce }: { shots: string[]; index: number; lag?: number; reduce: boolean }) {
+  return (
+    <div
+      className="absolute inset-0 flex will-change-transform"
+      style={{
+        transform: `translate3d(${-index * 100}%, 0, 0)`,
+        transition: reduce ? "none" : `transform ${DURATION}s cubic-bezier(${CURVE.join(",")}) ${lag}s`,
+      }}
+    >
+      {shots.map((src) => (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img key={src} src={src} alt="" className="h-full w-full shrink-0 object-cover" />
+      ))}
+    </div>
+  );
+}
+
+function PreviewFrame({ thumbs, preview, reduce }: { thumbs: string[]; preview: Preview; reduce: boolean }) {
+  const { index, boxes } = preview;
+  const present = useIsPresent();
+  const ghosts = useRef<(HTMLDivElement | null)[]>([]);
+  const firstIndex = useRef(index);
+  const switched = useRef(false);
+  const from = boxes[index];
+  const big = largeBox();
+  // The large picture, shrunk and moved to sit exactly on the thumbnail.
+  const small = { x: from.left - big.left, y: from.top - big.top, scale: from.width / big.width };
+  const full = { x: 0, y: 0, scale: 1 };
+  const move = (delay = 0) => (reduce ? { duration: 0 } : { duration: DURATION, ease: CURVE, delay });
+  const frame = { ...big, originX: 0, originY: 0 };
+
+  // Switching sections: flash the lagging copies so the slide smears.
+  useEffect(() => {
+    if (index === firstIndex.current && !switched.current) return;
+    switched.current = true;
+    if (reduce) return;
+    ghosts.current.forEach((ghost, i) => {
+      ghost?.animate([{ opacity: TRAIL[i].opacity }, { opacity: 0 }], { duration: DURATION * 1000, easing: "ease-in" });
+    });
+  }, [index, reduce]);
+
+  return (
+    <motion.div
+      data-thumb-preview
+      className="pointer-events-none fixed inset-0 z-[100] overflow-hidden"
+      exit={{ zIndex: 100 }}
+      transition={move()}
+      aria-hidden="true"
+    >
+      <motion.div
+        className="absolute inset-0 bg-black"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 0.78 }}
+        exit={{ opacity: 0 }}
+        transition={move()}
+      />
+
+      {/* The morphing picture. */}
+      <motion.div
+        data-preview-picture
+        className="absolute overflow-hidden bg-neutral-900 will-change-transform"
+        style={frame}
+        initial={small}
+        animate={full}
+        exit={small}
+        transition={move()}
+      >
+        <Filmstrip shots={thumbs} index={index} reduce={reduce} />
+        {TRAIL.map(({ lag }, i) => (
+          <div key={lag} ref={(el) => { ghosts.current[i] = el; }} className="absolute inset-0 opacity-0">
+            <Filmstrip shots={thumbs} index={index} lag={lag * 2} reduce={reduce} />
+          </div>
+        ))}
+      </motion.div>
+
+      {/* Faint copies trailing the morph; gone once it settles. */}
+      {!reduce && TRAIL.map(({ lag, opacity }) => (
+        <motion.div
+          key={lag}
+          className="absolute overflow-hidden will-change-transform"
+          style={frame}
+          initial={{ ...small, opacity }}
+          animate={{ ...full, opacity: 0 }}
+          exit={{ ...small, opacity: [opacity, 0] }}
+          transition={move(lag)}
+        >
+          <Filmstrip shots={thumbs} index={index} reduce={reduce} />
+        </motion.div>
+      ))}
+
+      {/* Outlines of the small pictures, over the large one. */}
+      {present && (
+        <>
+          {boxes.map((box, i) =>
+            box.width > 0 ? <div key={i} className="absolute border border-white/70 shadow-[0_0_0_1px_rgba(0,0,0,0.55),inset_0_0_0_1px_rgba(0,0,0,0.55)]" style={box} /> : null,
+          )}
+          <motion.div
+            data-preview-highlight
+            className="absolute left-0 top-0 border-2 border-white shadow-[0_0_0_2px_#000,inset_0_0_0_2px_#000,0_0_22px_6px_rgba(0,0,0,0.45)] will-change-transform"
+            style={{ width: from.width, height: from.height }}
+            initial={{ x: from.left, y: from.top }}
+            animate={{ x: from.left, y: from.top }}
+            transition={move()}
+          />
+        </>
+      )}
+    </motion.div>
+  );
+}
+
+function HoverPreview({ thumbs, preview, reduce }: { thumbs: string[]; preview: Preview | null; reduce: boolean }) {
+  // Portals need the document, which only exists after mounting.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  if (!mounted) return null;
+
+  return createPortal(
+    <AnimatePresence>
+      {preview && <PreviewFrame key="preview" thumbs={thumbs} preview={preview} reduce={reduce} />}
+    </AnimatePresence>,
+    document.body,
+  );
+}
+
 /* ── Project panel ──────────────────────────────────────────────────────── */
 // Panels scroll in normal flow (no pinning). Inside each, three layers move at
 // different speeds as it crosses the screen, all tied 1:1 to the (Lenis-
@@ -185,9 +338,37 @@ function ProjectPanel({ project, reduce }: { project: Project; reduce: boolean }
   const bgScale = useTransform(pass, [0, 0.5, 1], reduce ? [1, 1, 1] : [1.12, 1.04, 1.12]);
   const stripY = useTransform(pass, [0, 1], reduce ? ["0vh", "0vh"] : ["14vh", "-14vh"]);
 
-  const thumbs = project.thumbs?.length
-    ? project.thumbs.map((src) => ({ src, pos: "center", size: "cover" }))
-    : CROPS.map(([x, y]) => ({ src: project.image, pos: `${x}% ${y}%`, size: "240%" }));
+  // Which thumbnail is being previewed (mouse only; touch has no hover).
+  const [preview, setPreview] = useState<Preview | null>(null);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const openPreview = (index: number, thumb: HTMLElement) => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    // Where every thumbnail currently sits, for the morph and the outlines.
+    const boxes = Array.from(thumb.parentElement?.children ?? [], (el) => {
+      const { left, top, width, height } = el.getBoundingClientRect();
+      return { left, top, width, height };
+    });
+    setPreview({ index, boxes });
+  };
+  // A short delay, so crossing the gap between two thumbnails doesn't flicker.
+  const closePreview = () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    closeTimer.current = setTimeout(() => setPreview(null), 70);
+  };
+  useEffect(() => () => { if (closeTimer.current) clearTimeout(closeTimer.current); }, []);
+  // Scrolling moves the thumbnail away from the cursor, so put the preview away.
+  useEffect(() => {
+    if (preview === null) return;
+    const close = () => setPreview(null);
+    window.addEventListener("wheel", close, { passive: true });
+    window.addEventListener("keydown", close);
+    return () => {
+      window.removeEventListener("wheel", close);
+      window.removeEventListener("keydown", close);
+    };
+  }, [preview]);
+
+  const { thumbs } = project;
 
   const longest = Math.max(...project.title.split(" ").map((w) => w.length));
 
@@ -216,8 +397,8 @@ function ProjectPanel({ project, reduce }: { project: Project; reduce: boolean }
 
       {/* Title (page-speed layer) */}
       <h3
-        className="absolute left-[clamp(12px,1.6vw,28px)] right-[clamp(12px,1.6vw,28px)] top-[clamp(56px,7vw,96px)] font-extrabold uppercase leading-[0.82] tracking-[-0.05em] [--base:clamp(40px,13vw,240px)] max-md:top-[76px] max-md:[--base:24vw]"
-        style={{ ...FONT, fontSize: `min(var(--base), calc((100vw - 32px) / ${longest * 0.7}))` }}
+        className="absolute left-[clamp(12px,1.6vw,28px)] right-[clamp(12px,1.6vw,28px)] top-[clamp(56px,7vw,96px)] font-extrabold uppercase leading-[0.82] tracking-[-0.05em] [--base:clamp(32px,7vw,128px)] max-md:top-[76px] max-md:[--base:13vw]"
+        style={{ ...FONT, fontSize: `min(var(--base), calc((100vw - 32px) / ${longest * 0.8}))` }}
       >
         <RisingText text={project.title} />
       </h3>
@@ -225,13 +406,16 @@ function ProjectPanel({ project, reduce }: { project: Project; reduce: boolean }
       {/* Thumbnail strip (slightly faster layer) */}
       <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-4" aria-hidden="true">
         <motion.div className="flex justify-center gap-[clamp(6px,0.9vw,14px)] will-change-transform" style={{ y: stripY }}>
-          {thumbs.map((t, i) => (
+          {thumbs.map((src, i) => (
             <motion.div
-              key={i}
+              key={src}
               custom={i}
               variants={thumbIn}
-              className={`aspect-[4/3] w-[clamp(96px,7.4vw,126px)] max-md:w-[27vw] shrink-0 overflow-hidden bg-neutral-900 shadow-[0_10px_30px_rgba(0,0,0,0.45)] ${i > 2 ? "hidden md:block" : ""}`}
-              style={{ backgroundImage: `url(${t.src})`, backgroundPosition: t.pos, backgroundSize: t.size }}
+              data-thumb={i}
+              onPointerEnter={(e) => { if (e.pointerType === "mouse") openPreview(i, e.currentTarget); }}
+              onPointerLeave={closePreview}
+              className={`pointer-events-auto cursor-zoom-in aspect-[4/3] w-[clamp(96px,7.4vw,126px)] max-md:w-[27vw] shrink-0 overflow-hidden bg-neutral-900 shadow-[0_10px_30px_rgba(0,0,0,0.45)] ${i > 2 ? "hidden md:block" : ""}`}
+              style={{ backgroundImage: `url(${src})`, backgroundPosition: "center", backgroundSize: "cover" }}
             />
           ))}
         </motion.div>
@@ -259,6 +443,8 @@ function ProjectPanel({ project, reduce }: { project: Project; reduce: boolean }
           </motion.a>
         )}
       </div>
+
+      <HoverPreview thumbs={thumbs} preview={preview} reduce={reduce} />
     </motion.article>
   );
 }

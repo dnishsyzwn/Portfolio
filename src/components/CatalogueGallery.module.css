@@ -1,9 +1,247 @@
-@media (max-width: 767px) {
-  .shell { height: 100dvh; }
-  .introLayer.introLayer { padding: calc(96px + env(safe-area-inset-top)) 20px max(28px,env(safe-area-inset-bottom)); overflow-y: auto; }
-  .introLayer .introStack { width: min(380px,calc(100vw - 48px),max(180px,calc((100svh - 260px) * 1.6))); height: auto; aspect-ratio: 1.6; flex-shrink: 0; }
-  .introLayer .startArea { height: auto; min-height: 64px; margin-top: 24px; flex-shrink: 0; }
-  .startArea button { max-width: calc(100vw - 48px); min-height: 48px; padding-inline: 24px; }
-  .instruction { flex-shrink: 0; }
+/* Catalogue: the 3D gallery in the same black grain world as the footer and
+   contact page, with the same type, bracketed labels and rectangle buttons. */
+.shell {
+  --pad: clamp(12px, 1.1vw, 18px);
+  --nav-space: 80px;
+  --bar-space: 110px;
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  height: 100dvh;
+  overflow: hidden;
+  background: #050505;
+  color: #fff;
+  font-family: var(--font-sans); /* Geist, light: quieter than the site's heavy display type */
+  font-weight: 400;
+  font-size: clamp(12px, 0.95vw, 14px);
+  letter-spacing: 0.02em;
+  user-select: none;
 }
-@media (max-width: 767px) and (max-height: 500px) { .introLayer.introLayer { justify-content: flex-start; } .introLayer .introStack { margin-top: 12px; } }
+
+.grain {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  transition: opacity 0.8s ease;
+}
+
+/* Quieter once inside, so the grain never competes with the artwork. */
+.shell:is([data-catalogue-phase="transitioning"], [data-catalogue-phase="hallway"]) .grain {
+  opacity: 0.45;
+}
+
+/* ── Intro ────────────────────────────────────────────────────────────── */
+.intro {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  gap: clamp(20px, 4svh, 40px);
+  padding: calc(var(--nav-space) + env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
+  overflow-y: auto;
+}
+
+.headline {
+  margin: 0;
+  flex-shrink: 0;
+  font-size: clamp(28px, min(4vw, 7svh), 56px);
+  font-weight: 300;
+  line-height: 1.1;
+  letter-spacing: 0.16em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+/* Above the cards, so their shadows don't dim the text and button. */
+.headline,
+.startArea {
+  position: relative;
+  z-index: 20;
+}
+
+.stack {
+  position: relative;
+  flex-shrink: 0;
+  width: min(640px, calc(100vw - 48px), max(240px, calc((100svh - 360px) * 1.6)));
+  aspect-ratio: 1.6;
+  cursor: pointer;
+}
+
+.card {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  will-change: transform, opacity;
+}
+
+.card img,
+.frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: left top;
+  pointer-events: none;
+}
+
+.startArea {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  min-height: 90px;
+  flex-shrink: 0;
+}
+
+.instruction {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.55);
+  text-transform: uppercase;
+}
+
+/* ── Buttons ──────────────────────────────────────────────────────────── */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  min-height: 48px;
+  padding: 0 26px;
+  border: 1px solid #fff;
+  border-radius: 0;
+  font: inherit;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  text-decoration: none;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  background: #fff;
+  color: #050505;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.button:hover {
+  background: transparent;
+  color: #fff;
+}
+
+.shell :is(.button, .arrow):focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+/* ── 3D gallery ───────────────────────────────────────────────────────── */
+.gallery {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  overflow: hidden;
+}
+
+/* The artworks centre in the space between the nav and the name. */
+.viewport {
+  position: absolute;
+  top: var(--nav-space);
+  right: 0;
+  bottom: var(--bar-space);
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 1100px;
+}
+
+.label {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 0;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.frame {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  filter: grayscale(1) brightness(0.55);
+  transition: filter 0.6s ease, border-color 0.4s ease;
+}
+
+.artwork:hover .frame {
+  border-color: #fff;
+  filter: none;
+}
+
+.artwork[data-active="true"] .frame {
+  border-color: rgba(255, 255, 255, 0.8);
+  filter: none;
+}
+
+.artwork[data-active="true"] .label {
+  opacity: 0;
+}
+
+/* ── Name bar ─────────────────────────────────────────────────────────── */
+.bar {
+  position: absolute;
+  right: var(--pad);
+  bottom: 0;
+  left: var(--pad);
+  z-index: 30;
+  display: grid;
+  grid-template-columns: 48px minmax(0, 560px) 48px;
+  align-items: center;
+  justify-content: center;
+  height: var(--bar-space);
+}
+
+.name {
+  margin: 0;
+  font-size: clamp(16px, 1.5vw, 22px);
+  font-weight: 300;
+  line-height: 1.2;
+  letter-spacing: 0.24em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  opacity: 0.55;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.arrow:hover:not(:disabled) {
+  opacity: 1;
+}
+
+.arrow:disabled {
+  opacity: 0.15;
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rig {
+    transition: none !important;
+  }
+}

@@ -2,16 +2,15 @@
 
 import { useRef, type TouchEvent } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowLeft, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { CatalogueProject } from "./CatalogueGallery";
 import styles from "./MobileCatalogue.module.css";
 
-export default function MobileCatalogue({ projects, selected, entering, onSelect, onRestart }: {
+export default function MobileCatalogue({ projects, selected, entering, onSelect }: {
   projects: CatalogueProject[];
   selected: number;
   entering: boolean;
   onSelect: (index: number) => void;
-  onRestart: () => void;
 }) {
   const reduceMotion = useReducedMotion();
   const gesture = useRef<{ x: number; y: number } | null>(null);
@@ -32,14 +31,6 @@ export default function MobileCatalogue({ projects, selected, entering, onSelect
     <motion.div className={styles.gallery} initial={{ opacity: 0 }} animate={{ opacity: 1 }}
       exit={{ opacity: 0 }} transition={{ duration: reduceMotion ? 0 : 0.4 }}
       inert={entering} data-mobile-catalogue data-lenis-prevent>
-      <header className={styles.heading}>
-        <button className={styles.back} type="button" onClick={onRestart} aria-label="Back to card stack">
-          <ArrowLeft size={15} aria-hidden="true" /><span>Catalogue</span>
-        </button>
-        <h1>{project.title}</h1>
-        <p>{project.category}</p>
-      </header>
-
       <div className={styles.stage} aria-label="Swipe left or right to change project"
         onTouchStart={event => {
           gesture.current = event.touches.length === 1 ? { x: event.touches[0].clientX, y: event.touches[0].clientY } : null;
@@ -54,7 +45,8 @@ export default function MobileCatalogue({ projects, selected, entering, onSelect
               animate={{ x: `${distance * 100}%`, rotateY: Math.max(-20, Math.min(20, -distance * 14)),
                 z: active ? 0 : -100, scale: active ? 1 : 0.88, opacity: Math.abs(distance) > 1 ? 0 : active ? 1 : 0.45 }}
               transition={{ duration: reduceMotion ? 0 : 0.65, ease: [0.2, 0.8, 0.2, 1] }}
-              style={{ backgroundColor: item.bg, zIndex: projects.length - Math.abs(distance) }}>
+              style={{ backgroundColor: item.bg, zIndex: projects.length - Math.abs(distance) }}
+              onClick={() => { if (active && item.liveUrl) window.open(item.liveUrl, "_blank", "noopener,noreferrer"); }}>
               <img src={item.image} alt={`${item.title} website preview`} draggable={false}
                 loading={Math.abs(distance) <= 1 ? "eager" : "lazy"} />
             </motion.figure>
@@ -62,21 +54,14 @@ export default function MobileCatalogue({ projects, selected, entering, onSelect
         })}
       </div>
 
-      <footer className={styles.footer}>
-        <p className={styles.hint}>Swipe to explore the projects</p>
-        <nav className={styles.controls} aria-label="Mobile catalogue navigation">
-          <button type="button" className={styles.arrow} aria-label="Previous project" disabled={selected === 0}
-            onClick={() => onSelect(selected - 1)}><ChevronLeft size={20} aria-hidden="true" /></button>
-          <div className={styles.picker}>
-            <span aria-hidden="true">{selected + 1} <span>/ {projects.length}</span><ChevronDown size={13} /></span>
-            <select aria-label="Choose a project" value={selected} onChange={event => onSelect(Number(event.target.value))}>
-              {projects.map((item, index) => <option key={item.id} value={index}>{index + 1} — {item.title}</option>)}
-            </select>
-          </div>
-          <button type="button" className={styles.arrow} aria-label="Next project" disabled={selected === projects.length - 1}
-            onClick={() => onSelect(selected + 1)}><ChevronRight size={20} aria-hidden="true" /></button>
-        </nav>
-      </footer>
+      <nav className={styles.bar} aria-label="Mobile catalogue navigation">
+        <button type="button" className={styles.arrow} aria-label="Previous project" disabled={selected === 0}
+          onClick={() => onSelect(selected - 1)}><ChevronLeft size={24} aria-hidden="true" /></button>
+        <h1>{project.title}</h1>
+        <button type="button" className={styles.arrow} aria-label="Next project" disabled={selected === projects.length - 1}
+          onClick={() => onSelect(selected + 1)}><ChevronRight size={24} aria-hidden="true" /></button>
+      </nav>
+
       <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">Project {selected + 1} of {projects.length}: {project.title}</p>
     </motion.div>
   );

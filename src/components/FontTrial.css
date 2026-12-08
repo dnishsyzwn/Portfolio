@@ -1,0 +1,62 @@
+/* Only applies while <html data-font-trial> is set (see FontTrial.tsx).
+   Left alone: the hero wordmark (drawn on a canvas, plus its no-WebGL
+   fallback), the nav logo and the footer's brand lockup.
+   :where() keeps these base rules weak, so the headline rules below win. */
+html[data-font-trial] :is(header, main, footer) :not(:where(
+  [aria-label="DnishDev"], [aria-label="DnishDev"] *,
+  section[aria-label="Introduction"] > div[aria-hidden="true"],
+  footer a[href="/"], footer a[href="/"] *
+)) {
+  font-family: var(--font-trial) !important;
+}
+
+html[data-font-trial="full"] :is(header, main, footer) :not(:where(
+  [aria-label="DnishDev"], [aria-label="DnishDev"] *,
+  section[aria-label="Introduction"] > div[aria-hidden="true"],
+  footer a[href="/"], footer a[href="/"] *
+)) {
+  font-weight: 500 !important;
+  letter-spacing: 0.03em !important;
+}
+
+/* Headlines and large display text stay one step lighter. */
+html[data-font-trial="full"] :is(header, main, footer) :is(h1, h2, h3, h1 *, h2 *, h3 *, .font-bold, .font-extrabold, footer p) {
+  font-weight: 400 !important;
+}
+
+/* No extra tracking on big headlines: at that size it makes them too wide. */
+html[data-font-trial="full"] main :is(h1, h2, h3, h1 *, h2 *, h3 *) {
+  letter-spacing: -0.02em !important;
+}
+
+/* The catalogue gets the same two weights. */
+html[data-font-trial="family"] main :not(h1) {
+  font-weight: 500 !important;
+}
+
+html[data-font-trial="family"] main h1 {
+  font-weight: 400 !important;
+}
+
+/* Project titles keep the hero wordmark's face instead of the trial font. */
+html[data-font-trial="full"] main :is(h3[style], h3[style] *) {
+  font-family: "Inter Tight", var(--font-sans) !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.035em !important;
+}
+
+/* Montserrat is much wider than the heavy face this heading was sized for. */
+html[data-font-trial="full"] #projects-heading {
+  font-size: clamp(44px, 7.6vw, 140px) !important;
+}
+
+@media (max-width: 767px) {
+  html[data-font-trial="full"] #projects-heading {
+    font-size: 13.5vw !important;
+  }
+}
+
+/* Running text needs less tracking to stay readable. */
+html[data-font-trial="full"] main p {
+  letter-spacing: 0.01em !important;
+}

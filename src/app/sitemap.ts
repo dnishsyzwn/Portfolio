@@ -1,4 +1,5 @@
 import { MetadataRoute } from "next";
+import { SHOW_CATALOGUE } from "@/config/navigation";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://danishsyazwan.vercel.app";
@@ -22,11 +23,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.9,
     },
-    {
-      url: `${baseUrl}/catalogue`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.9,
-    },
+    ...(SHOW_CATALOGUE
+      ? [{ url: `${baseUrl}/catalogue`, lastModified: new Date(), changeFrequency: "monthly" as const, priority: 0.9 }]
+      : []),
   ];
 }

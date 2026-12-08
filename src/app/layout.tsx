@@ -7,6 +7,7 @@ import SvgChromeFilters from "@/components/SvgChromeFilters";
 import SmoothScroll from "@/components/SmoothScroll";
 import Preloader from "@/components/Preloader";
 import PageTransition from "@/components/PageTransition";
+import FontTrial from "@/components/FontTrial";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://danishsyazwan.vercel.app";
 
@@ -168,6 +169,7 @@ export default function RootLayout({
             <PageTransition>{children}</PageTransition>
           </main>
           <Footer />
+          <FontTrial />
         </SmoothScroll>
       </body>
     </html>

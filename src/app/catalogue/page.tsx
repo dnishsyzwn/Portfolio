@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { SHOW_CATALOGUE } from "@/config/navigation";
 import CatalogueGallery from "@/components/CatalogueGallery";
 
 export const metadata: Metadata = {
@@ -8,5 +10,6 @@ export const metadata: Metadata = {
 };
 
 export default function CataloguePage() {
+  if (!SHOW_CATALOGUE) redirect("/");
   return <CatalogueGallery />;
 }

@@ -3,7 +3,7 @@
 import { useCallback, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { SHOW_PRICING_LINKS } from "@/config/navigation";
+import { SHOW_CATALOGUE, SHOW_PRICING_LINKS } from "@/config/navigation";
 import FooterGrain from "./FooterGrain";
 import styles from "./Footer.module.css";
 
@@ -50,7 +50,7 @@ export default function Footer() {
               <h2>(Explore)</h2>
               <Link href="/#work">Selected work</Link>
               <Link href="/#stack">Tech stack</Link>
-              <Link href="/catalogue">3D catalogue</Link>
+              {SHOW_CATALOGUE && <Link href="/catalogue">3D catalogue</Link>}
               {SHOW_PRICING_LINKS && <Link href="/pricing">Pricing</Link>}
             </div>
             {!compact && (
