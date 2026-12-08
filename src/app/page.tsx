@@ -2,6 +2,7 @@ import GrainHero from "@/components/GrainHero";
 import ProjectsSection from "@/components/ProjectsSection";
 // import DevLabGallery from "@/components/DevLabGallery"; // Preserved for future use
 import StackSection from "@/components/StackSection";
+import ProcessSection from "@/components/ProcessSection";
 
 export default function Home() {
   return (
@@ -14,6 +15,9 @@ export default function Home() {
 
       {/* 02 / Stack — scrolling type rows */}
       <StackSection />
+
+      {/* 03 / Process — how a project runs */}
+      <ProcessSection />
     </div>
   );
 }

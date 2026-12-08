@@ -24,7 +24,10 @@ import {
    strip; without them the strip shows close-up crops of `image`.
 ───────────────────────────────────────────────────────────────────────── */
 
-const PROJECTS_IMAGE: string | null = null; // e.g. "/projects-cover.jpg"
+const PROJECTS_IMAGE: string | null = "/projects-cover.jpg";
+// Where the 2:3 photo is cropped into the 4:5 slot (shown in black and white
+// to suit the monochrome page).
+const PROJECTS_IMAGE_FOCUS = "center 55%";
 
 interface Project {
   title: string;
@@ -150,7 +153,7 @@ function Intro({ cover, reduce }: { cover: MotionValue<number>; reduce: boolean 
           <motion.div className="absolute inset-x-0 -top-[6%] h-[112%]" style={{ y: imgY }}>
             {PROJECTS_IMAGE ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={PROJECTS_IMAGE} alt="" className="h-full w-full object-cover" />
+              <img src={PROJECTS_IMAGE} alt="Danish Syazwan in a graduation gown at an art gallery" className="h-full w-full object-cover grayscale" style={{ objectPosition: PROJECTS_IMAGE_FOCUS }} />
             ) : (
               <div className="flex h-full w-full items-center justify-center border border-dashed border-white/25 bg-white/[0.03]">
                 <span className="text-xs font-semibold uppercase tracking-[0.08em] text-white/45">Image placeholder</span>

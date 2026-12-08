@@ -59,10 +59,11 @@ export default function Topbar() {
         const workRect = work?.getBoundingClientRect();
         const servicesRect = services?.getBoundingClientRect();
         const stackRect = stack?.getBoundingClientRect();
-        // Dark hero sections (data-nav-dark) flip the nav to light-on-dark while under it.
-        const darkHero = document.querySelector<HTMLElement>("[data-nav-dark='true']");
-        const darkHeroRect = darkHero?.getBoundingClientRect();
-        if (darkHeroRect && darkHeroRect.top <= 60 && darkHeroRect.bottom > 60) darkness = 1;
+        // Any dark section (data-nav-dark) under the nav flips it to light-on-dark.
+        for (const dark of document.querySelectorAll<HTMLElement>("[data-nav-dark='true']")) {
+          const r = dark.getBoundingClientRect();
+          if (r.top <= 60 && r.bottom > 60) { darkness = 1; break; }
+        }
         // A dark #work section (data-nav-dark) keeps the nav dark; only the old
         // light, pinned Work section fades the nav by scroll progress.
         if (work?.dataset.navDark === "true") {
