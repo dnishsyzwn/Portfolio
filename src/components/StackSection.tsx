@@ -292,7 +292,7 @@ export default function StackSection() {
           <br />
           <span className="text-white/55">Tools I build with</span>
         </span>
-        <span>/02</span>
+        <span>2</span>
       </div>
       <div className="pointer-events-none absolute inset-x-[clamp(12px,1.1vw,18px)] bottom-[clamp(12px,1.1vw,18px)] flex justify-between text-[clamp(11px,0.9vw,14px)] font-semibold uppercase text-white/45" style={FONT}>
         <span>{GROUPS.join(" · ")}</span>

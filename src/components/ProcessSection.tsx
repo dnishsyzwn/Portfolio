@@ -64,7 +64,7 @@ export default function ProcessSection() {
   }, []);
 
   // Fill follows the scroll through the steps list (eased a little).
-  const { scrollYProgress } = useScroll({ target: listRef, offset: ["start 75%", "end 55%"] });
+  const { scrollYProgress } = useScroll({ target: listRef, offset: ["start 85%", "end 92%"] });
   const fill = useSpring(scrollYProgress, { stiffness: 120, damping: 24, mass: 0.4 });
   useMotionValueEvent(fill, "change", (p) => {
     if (reduce) return;
@@ -92,7 +92,7 @@ export default function ProcessSection() {
           <div className="relative z-10 max-w-[30rem]" style={FONT}>
             <p className="m-0 flex items-center gap-2 text-[clamp(12px,0.95vw,14px)] font-semibold uppercase tracking-[0.04em] text-white/45">
               <span className="inline-block h-[0.42em] w-[0.42em] bg-white/70" aria-hidden="true" />
-              Process <span className="text-white/25">/03</span>
+              Process <span className="text-white/25">3</span>
             </p>
             <h2
               id="process-heading"
@@ -158,7 +158,7 @@ export default function ProcessSection() {
                   </span>
                   <div className={`transition-opacity duration-500 ${on ? "opacity-100" : "opacity-45"}`}>
                     <p className="m-0 text-[11px] font-semibold uppercase tracking-[0.18em] text-white/50">
-                      Step {String(i + 1).padStart(2, "0")}
+                      Step {i + 1}
                     </p>
                     <h3 className="m-0 mt-1.5 text-[clamp(18px,1.6vw,26px)] font-extrabold uppercase leading-none tracking-[-0.03em]">
                       {step.title}

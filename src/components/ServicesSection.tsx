@@ -119,7 +119,7 @@ interface ServiceCardData {
 
 const serviceCards: ServiceCardData[] = [
   {
-    number: "01",
+    number: "1",
     tag: "Web Apps & SaaS",
     title: "Full-Stack Web Applications & SaaS Platforms",
     description:
@@ -128,7 +128,7 @@ const serviceCards: ServiceCardData[] = [
     graphic: <HalftoneGraphic />,
   },
   {
-    number: "02",
+    number: "2",
     tag: "Enterprise & Operations",
     title: "Operational Dashboards & Logistics Systems",
     description:
@@ -137,7 +137,7 @@ const serviceCards: ServiceCardData[] = [
     graphic: <TelemetryGraphic />,
   },
   {
-    number: "03",
+    number: "3",
     tag: "Editorial & Interaction",
     title: "High-Performance Landing Pages & Portals",
     description:

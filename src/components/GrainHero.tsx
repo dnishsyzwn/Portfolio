@@ -435,7 +435,7 @@ export default function GrainHero() {
           </div>
 
           <a href="#work" className={styles.scroll}>(Scroll)</a>
-          <span className={styles.index}>/01</span>
+          <span className={styles.index}>1</span>
         </div>
       </section>
     </div>

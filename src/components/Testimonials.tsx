@@ -69,7 +69,7 @@ export default function Testimonials() {
               <div className="flex items-center gap-4 font-mono text-xs text-[#1b4c78]">
                 <span className="hidden sm:inline-block w-16 h-[1px] bg-[#1b4c78]/25" />
                 <span>
-                  {String(current + 1).padStart(3, "0")} / {String(testimonials.length).padStart(3, "0")}
+                  {current + 1} / {testimonials.length}
                 </span>
               </div>
             </div>

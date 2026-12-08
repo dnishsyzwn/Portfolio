@@ -68,9 +68,9 @@ export default function MobileCatalogue({ projects, selected, entering, onSelect
           <button type="button" className={styles.arrow} aria-label="Previous project" disabled={selected === 0}
             onClick={() => onSelect(selected - 1)}><ChevronLeft size={20} aria-hidden="true" /></button>
           <div className={styles.picker}>
-            <span aria-hidden="true">{String(selected + 1).padStart(2, "0")} <span>/ {String(projects.length).padStart(2, "0")}</span><ChevronDown size={13} /></span>
+            <span aria-hidden="true">{selected + 1} <span>/ {projects.length}</span><ChevronDown size={13} /></span>
             <select aria-label="Choose a project" value={selected} onChange={event => onSelect(Number(event.target.value))}>
-              {projects.map((item, index) => <option key={item.id} value={index}>{String(index + 1).padStart(2, "0")} — {item.title}</option>)}
+              {projects.map((item, index) => <option key={item.id} value={index}>{index + 1} — {item.title}</option>)}
             </select>
           </div>
           <button type="button" className={styles.arrow} aria-label="Next project" disabled={selected === projects.length - 1}

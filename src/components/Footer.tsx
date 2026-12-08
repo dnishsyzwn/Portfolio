@@ -57,7 +57,7 @@ export default function Footer() {
             </div>
           </nav>
 
-          <span className={styles.index}>/04</span>
+          <span className={styles.index}>4</span>
         </div>
 
         <div className={styles.cta}>

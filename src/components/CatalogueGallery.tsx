@@ -30,7 +30,7 @@ export interface CatalogueProject {
 const CATALOGUE_PROJECTS: CatalogueProject[] = [
   {
     id: "syncuid-1",
-    number: "01",
+    number: "1",
     title: "Syncuid",
     category: "Collaborative Creator Network",
     year: "2026",
@@ -45,7 +45,7 @@ const CATALOGUE_PROJECTS: CatalogueProject[] = [
   },
   {
     id: "autodetail",
-    number: "02",
+    number: "2",
     title: "AutoDetail",
     category: "Luxury Car Detailing",
     year: "",
@@ -58,7 +58,7 @@ const CATALOGUE_PROJECTS: CatalogueProject[] = [
   },
   {
     id: "car-rental",
-    number: "03",
+    number: "3",
     title: "Car Rental",
     category: "Car Rental & Transport",
     year: "",
@@ -71,7 +71,7 @@ const CATALOGUE_PROJECTS: CatalogueProject[] = [
   },
   {
     id: "stu-1",
-    number: "04",
+    number: "4",
     title: "Sabah Teachers Union",
     category: "Official Portal & Member Services",
     year: "2025",
@@ -86,7 +86,7 @@ const CATALOGUE_PROJECTS: CatalogueProject[] = [
   },
   {
     id: "1tusk-1",
-    number: "05",
+    number: "5",
     title: "1Tusk",
     category: "Security Operations Platform",
     year: "2026",
@@ -101,7 +101,7 @@ const CATALOGUE_PROJECTS: CatalogueProject[] = [
   },
   {
     id: "gocarry-1",
-    number: "06",
+    number: "6",
     title: "GoCarry",
     category: "Logistics & Freight Dispatch",
     year: "2025",
@@ -116,7 +116,7 @@ const CATALOGUE_PROJECTS: CatalogueProject[] = [
   },
   {
     id: "sofeena",
-    number: "07",
+    number: "7",
     title: "Sofeena",
     category: "Client · Bridal E-Commerce",
     year: "2026",
@@ -130,7 +130,7 @@ const CATALOGUE_PROJECTS: CatalogueProject[] = [
   },
   {
     id: "jati",
-    number: "08",
+    number: "8",
     title: "Jati Corporate Services",
     category: "Client · Corporate Website Revamp",
     year: "2026",
@@ -144,7 +144,7 @@ const CATALOGUE_PROJECTS: CatalogueProject[] = [
   },
   {
     id: "streetwear",
-    number: "09",
+    number: "9",
     title: "Streetwear Showcase",
     category: "Personal · Fashion Storefront",
     year: "2026",
