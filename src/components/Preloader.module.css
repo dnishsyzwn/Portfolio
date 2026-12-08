@@ -1,0 +1,96 @@
+/* Preloader: laid out like the hero it hands over to — logo top left, name on
+   the centre column, the wordmark exactly where the hero draws it. */
+.preloader {
+  --pad: clamp(12px, 1.1vw, 18px);
+  position: fixed;
+  inset: 0;
+  z-index: 9998; /* just under the page-transition canvas, which dissolves it */
+  overflow: hidden;
+  background: #050505;
+  color: #fff;
+  font-family: "Inter Tight", var(--font-sans);
+  font-weight: 600;
+  font-size: clamp(13px, 1.12vw, 17px);
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  user-select: none;
+}
+
+.preloader p {
+  margin: 0;
+}
+
+/* Follow the font trial while it is switched on. */
+:global(html[data-font-trial]) .text {
+  font-family: var(--font-trial);
+  letter-spacing: 0.03em;
+}
+
+.logo {
+  position: absolute;
+  top: var(--pad);
+  left: var(--pad);
+  font-size: clamp(19px, 1.6vw, 26px);
+}
+
+.about {
+  position: absolute;
+  top: var(--pad);
+  left: 50%;
+}
+
+.word {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  font-family: "Inter Tight", var(--font-sans);
+  font-weight: 800;
+  font-size: 16.5vw;
+  letter-spacing: -0.035em;
+}
+
+/* Dim letters underneath, white ones wiping in over them. */
+.base {
+  fill: rgba(255, 255, 255, 0.1);
+}
+
+.fill {
+  fill: #fff;
+}
+
+.status {
+  position: absolute;
+  bottom: var(--pad);
+  left: var(--pad);
+}
+
+.count {
+  position: absolute;
+  right: var(--pad);
+  bottom: var(--pad);
+  font-size: clamp(48px, 8vw, 128px);
+  font-weight: 800;
+  line-height: 0.8;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+}
+
+.line {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: #fff;
+  transform-origin: left;
+}
+
+@media (max-width: 767px) {
+  .about {
+    left: var(--pad);
+    top: auto;
+    bottom: 64px;
+  }
+}

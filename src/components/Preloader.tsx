@@ -1,111 +1,98 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import { lockPageScroll } from "@/lib/scroll-lock";
+import Wordmark from "./Wordmark";
+import styles from "./Preloader.module.css";
+
+/* Intro screen, once per visit: the hero's wordmark fills in as the counter
+   runs, then the page transition's pixel dissolve wipes it away. */
+
+const DURATION_MS = 1600;
+const HOLD_MS = 200;
+const SEEN_KEY = "portfolio_has_seen_preloader";
 
 export default function Preloader() {
-  const [shouldShow, setShouldShow] = useState(false);
-  const [progress, setProgress] = useState(0);
-  const [isDone, setIsDone] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const [progress, setProgress] = useState(0); // 0 → 1
+  const [narrow, setNarrow] = useState(false);
 
   useEffect(() => {
-    // Skip the intro for direct catalogue visits and reduced-motion preferences.
-    if (window.location.pathname === "/catalogue" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setIsDone(true);
-      return;
-    }
-    // Only run the preloader once per session visit
-    let hasSeen = false;
-    try { hasSeen = Boolean(sessionStorage.getItem("portfolio_has_seen_preloader")); } catch { /* Storage may be unavailable in private browsing. */ }
-    if (hasSeen) {
-      setIsDone(true);
-      return;
-    }
+    // Skip for reduced-motion preferences, and after the first visit.
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    try { if (sessionStorage.getItem(SEEN_KEY)) return; } catch { /* Storage may be unavailable in private browsing. */ }
 
-    setShouldShow(true);
+    setNarrow(window.innerWidth < 768);
+    setVisible(true);
     const releaseScroll = lockPageScroll();
-    let frameId: number;
-    let finishTimer: ReturnType<typeof setTimeout> | undefined;
+    let frame = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const start = performance.now();
 
-    const duration = 1400; // 1.4 seconds - snappy, minimalist
-    const startTime = performance.now();
-
-    const updateCounter = (now: number) => {
-      const elapsed = now - startTime;
-      const rawProgress = Math.min(1, elapsed / duration);
-      const current = Math.floor(rawProgress * 100);
-      setProgress(current);
-
-      if (rawProgress < 1) {
-        frameId = requestAnimationFrame(updateCounter);
-      } else {
-        finishTimer = setTimeout(() => {
-          setIsDone(true);
-          try { sessionStorage.setItem("portfolio_has_seen_preloader", "true"); } catch { /* The animation still completes without storage. */ }
-          releaseScroll();
-        }, 220);
-      }
+    const done = () => {
+      setVisible(false);
+      try { sessionStorage.setItem(SEEN_KEY, "true"); } catch { /* The intro still completes without storage. */ }
+      releaseScroll();
     };
 
-    frameId = requestAnimationFrame(updateCounter);
+    const tick = (now: number) => {
+      const t = Math.min(1, Math.max(0, (now - start) / DURATION_MS));
+      setProgress(1 - Math.pow(1 - t, 2.2));
+      if (t < 1) {
+        frame = requestAnimationFrame(tick);
+        return;
+      }
+      timer = setTimeout(() => {
+        // PageTransition covers the screen, calls `done`, then reveals the page.
+        // If it can't (no WebGL), nothing cancels the event, so finish here.
+        const unhandled = window.dispatchEvent(new CustomEvent("portfolio:dissolve", { detail: done, cancelable: true }));
+        if (unhandled) done();
+      }, HOLD_MS);
+    };
+    frame = requestAnimationFrame(tick);
 
     return () => {
-      cancelAnimationFrame(frameId);
-      if (finishTimer !== undefined) clearTimeout(finishTimer);
+      cancelAnimationFrame(frame);
+      if (timer !== undefined) clearTimeout(timer);
       releaseScroll();
     };
   }, []);
 
-  if (!shouldShow) return null;
+  if (!visible) return null;
+
+  // Matches where GrainHero draws its wordmark: 84% wide at 49% height
+  // (86% at 50% on phones).
+  const width = narrow ? 86 : 84;
+  const left = (100 - width) / 2;
+  const word = {
+    x: "50%",
+    y: narrow ? "50%" : "49%",
+    textAnchor: "middle" as const,
+    dominantBaseline: "central" as const,
+    textLength: `${width}%`,
+    lengthAdjust: "spacingAndGlyphs" as const,
+  };
+  const percent = Math.round(progress * 100);
 
   return (
-    <AnimatePresence>
-      {!isDone && (
-        <motion.div
-          key="minimal-preloader"
-          initial={{ y: 0 }}
-          exit={{
-            y: "-100%",
-            transition: {
-              duration: 0.8,
-              ease: [0.85, 0, 0.15, 1], // Pure cinematic curtain wipe
-            },
-          }}
-          className="fixed inset-0 z-[99999] bg-[#090e15] text-[#f0f4f8] flex flex-col justify-between p-6 sm:p-8 md:p-14 select-none pointer-events-auto"
-        >
-          {/* Top minimal header */}
-          <div className="flex items-center justify-between font-mono text-[10px] sm:text-xs tracking-widest text-white/40 uppercase">
-            <span className="text-white/80 font-medium">DANISH SYAZWAN</span>
-            <span>PORTFOLIO © 2026</span>
-          </div>
+    <div className={styles.preloader} role="progressbar" aria-label="Loading" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
+      <Wordmark className={styles.logo} />
 
-          {/* Center / Subtle focus */}
-          <div className="flex flex-col items-center justify-center my-auto">
-            <div className="font-mono text-[10px] sm:text-xs tracking-[0.25em] text-white/30 uppercase mb-4">
-              {progress < 100 ? "LOADING" : "INITIALIZED"}
-            </div>
-            {/* Giant Minimalist Counter */}
-            <div className="font-serif text-7xl sm:text-9xl md:text-[140px] lg:text-[180px] font-normal tracking-tighter text-white tabular-nums leading-none">
-              {String(progress).padStart(2, "0")}
-            </div>
-          </div>
+      <div className={`${styles.about} ${styles.text}`} aria-hidden="true">
+        <p>Danish Syazwan</p>
+        <p>Full-Stack Developer</p>
+      </div>
 
-          {/* Bottom hairline progress indicator */}
-          <div className="w-full">
-            <div className="flex items-center justify-between font-mono text-[11px] text-white/30 tracking-widest uppercase mb-3">
-              <span>SYSTEM CALIBRATION</span>
-              <span className="text-white/60">{progress}%</span>
-            </div>
-            <div className="w-full h-[1px] bg-white/10 relative overflow-hidden">
-              <div
-                className="absolute inset-y-0 left-0 bg-white transition-all duration-75 ease-out"
-                style={{ width: `${progress}%` }}
-              />
-            </div>
-          </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+      <svg className={styles.word} aria-hidden="true">
+        <text {...word} className={styles.base}>DNISHDEV</text>
+      </svg>
+      <svg className={styles.word} style={{ clipPath: `inset(0 ${100 - left - width * progress}% 0 0)` }} aria-hidden="true">
+        <text {...word} className={styles.fill}>DNISHDEV</text>
+      </svg>
+
+      <p className={`${styles.status} ${styles.text}`} aria-hidden="true">(Loading)</p>
+      <p className={styles.count} aria-hidden="true">{percent}</p>
+      <div className={styles.line} style={{ transform: `scaleX(${progress})` }} aria-hidden="true" />
+    </div>
   );
 }

@@ -218,7 +218,11 @@ export default function FooterGrain({
       cancelAnimationFrame(raf);
       io.disconnect();
       ro.disconnect();
-      gl.getExtension("WEBGL_lose_context")?.loseContext();
+      // Free the context only once the canvas has really gone. React can re-run
+      // this effect on the same canvas, and a lost context can't compile again.
+      setTimeout(() => {
+        if (!canvas.isConnected) gl.getExtension("WEBGL_lose_context")?.loseContext();
+      });
     };
   }, [hostRef]);
 

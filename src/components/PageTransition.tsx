@@ -11,6 +11,8 @@ import { usePathname, useRouter } from "next/navigation";
      · the route changes underneath
      · reveal: the front keeps rising and the pixels drop out from the
        bottom, like the hero's scroll wipe, uncovering the new page
+   The preloader borrows the same wipe by sending "portfolio:dissolve" with a
+   callback to run while the screen is covered.
    The canvas sits above everything and is only drawn while a transition
    runs. With reduced motion, links navigate straight away.
 ───────────────────────────────────────────────────────────────────────── */
@@ -219,7 +221,7 @@ export default function PageTransition({ children }: { children: React.ReactNode
       }, SETTLE_MS);
     };
 
-    const cover = (href: string) => {
+    const cover = (whenCovered: () => void) => {
       phase.current = "cover";
       resize();
       canvas.style.visibility = "visible";
@@ -232,8 +234,7 @@ export default function PageTransition({ children }: { children: React.ReactNode
           raf = requestAnimationFrame(step);
         } else {
           if (phase.current === "cover") phase.current = "covered";
-          router.push(href);
-          fallback = window.setTimeout(() => startReveal.current(), MAX_WAIT_MS);
+          whenCovered();
           // Keep the grain alive while the route loads.
           const idle = () => {
             if (phase.current !== "covered") return;
@@ -262,12 +263,27 @@ export default function PageTransition({ children }: { children: React.ReactNode
       if (phase.current !== "idle") return;
       const href = dest.pathname + dest.search + dest.hash;
       if (!ready) { router.push(href); return; }
-      cover(href);
+      cover(() => {
+        router.push(href);
+        fallback = window.setTimeout(() => startReveal.current(), MAX_WAIT_MS);
+      });
+    };
+
+    const onDissolve = (e: Event) => {
+      if (!ready || phase.current !== "idle") return;
+      e.preventDefault(); // tells the sender the wipe is handled
+      const whenCovered = (e as CustomEvent<() => void>).detail;
+      cover(() => {
+        whenCovered();
+        startReveal.current();
+      });
     };
 
     document.addEventListener("click", onClick, { capture: true });
     window.addEventListener("resize", resize);
+    window.addEventListener("portfolio:dissolve", onDissolve);
     return () => {
+      window.removeEventListener("portfolio:dissolve", onDissolve);
       document.removeEventListener("click", onClick, { capture: true });
       window.removeEventListener("resize", resize);
       cancelAnimationFrame(raf);
