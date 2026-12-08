@@ -41,7 +41,6 @@ export default function Footer() {
             <div className={styles.linkGroup}>
               <h2>Explore</h2>
               <Link href="/#work">Selected work</Link>
-              <Link href="/#services">Services</Link>
               <Link href="/#stack">Tech stack</Link>
               {SHOW_PRICING_LINKS && <Link href="/pricing">Pricing</Link>}
             </div>

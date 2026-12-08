@@ -1,8 +1,7 @@
 import GrainHero from "@/components/GrainHero";
 import ProjectsSection from "@/components/ProjectsSection";
-import ServicesSection from "@/components/ServicesSection";
 // import DevLabGallery from "@/components/DevLabGallery"; // Preserved for future use
-import ToolsMarquee from "@/components/ToolsMarquee";
+import StackSection from "@/components/StackSection";
 
 export default function Home() {
   return (
@@ -13,11 +12,8 @@ export default function Home() {
       {/* 01 / Projects intro (dark) */}
       <ProjectsSection />
 
-      {/* 02 / Services & Engineering Capabilities */}
-      <ServicesSection />
-
-      {/* 03 / Stack & Tools Infinite Marquee */}
-      <ToolsMarquee />
+      {/* 02 / Stack — scrolling type rows */}
+      <StackSection />
     </div>
   );
 }
