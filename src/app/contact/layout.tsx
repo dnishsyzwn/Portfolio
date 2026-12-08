@@ -3,15 +3,16 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Contact",
   description:
-    "Get in touch with Danish Syazwan for engineering inquiries, software architecture discussions, or collaboration opportunities.",
+    "Start a project with Danish Syazwan: tell me about the website, online store or web app you have in mind.",
   alternates: {
     canonical: "/contact",
   },
   openGraph: {
     title: "Contact Danish Syazwan — Full-Stack Developer",
     description:
-      "Get in touch with Danish Syazwan for engineering inquiries, software architecture discussions, or collaboration opportunities.",
+      "Start a project with Danish Syazwan: tell me about the website, online store or web app you have in mind.",
     url: "/contact",
+    images: ["/og-image.jpg"],
   },
 };
 

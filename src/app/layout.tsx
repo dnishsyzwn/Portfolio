@@ -10,6 +10,10 @@ import PageTransition from "@/components/PageTransition";
 import FontTrial from "@/components/FontTrial";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://danishsyazwan.vercel.app";
+const description =
+  "Full-stack developer in Malaysia building websites, online stores and web apps with Next.js, React and WordPress.";
+// A new file name, so social apps fetch it instead of their cached old preview.
+const shareImage = "/og-image.jpg";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -17,20 +21,18 @@ export const metadata: Metadata = {
     default: "Danish Syazwan — Full-Stack Developer",
     template: "%s | Danish Syazwan",
   },
-  description:
-    "Full-stack developer crafting high-performance distributed web systems, reactive architectures, and fluid interactive experiences.",
+  description,
   keywords: [
     "Danish Syazwan",
     "Full-Stack Developer",
-    "Software Engineer",
+    "Web Developer Malaysia",
+    "Website Design Malaysia",
+    "E-commerce Developer",
     "Next.js",
-    "TypeScript",
     "React",
-    "Node.js",
-    "Distributed Systems",
-    "Frontend Engineer",
-    "Backend Developer",
-    "Web Development",
+    "TypeScript",
+    "WordPress",
+    "WooCommerce",
   ],
   authors: [{ name: "Danish Syazwan", url: "https://github.com/dnishsyzwn" }],
   creator: "Danish Syazwan",
@@ -45,15 +47,14 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: "website",
-    locale: "en_US",
+    locale: "en_MY",
     url: siteUrl,
     title: "Danish Syazwan — Full-Stack Developer",
-    description:
-      "Full-stack developer crafting high-performance distributed web systems, reactive architectures, and fluid interactive experiences.",
+    description,
     siteName: "Danish Syazwan Portfolio",
     images: [
       {
-        url: "/seoPortfolioImage.png",
+        url: shareImage,
         width: 1200,
         height: 630,
         alt: "Danish Syazwan — Full-Stack Developer Portfolio",
@@ -63,9 +64,8 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Danish Syazwan — Full-Stack Developer",
-    description:
-      "Full-stack developer crafting high-performance distributed web systems, reactive architectures, and fluid interactive experiences.",
-    images: ["/seoPortfolioImage.png"],
+    description,
+    images: [shareImage],
     creator: "@dnishsyzwn",
   },
   robots: {
@@ -98,17 +98,16 @@ const jsonLd = {
       url: siteUrl,
       name: "Danish Syazwan — Full-Stack Developer",
       dateCreated: "2024-01-01T00:00:00.000Z",
-      dateModified: "2026-09-20T22:00:00.000Z",
+      dateModified: "2026-12-08T00:00:00.000Z",
       mainEntity: {
         "@type": "Person",
         "@id": `${siteUrl}/#person`,
         name: "Danish Syazwan",
         alternateName: "dnishsyzwn",
         jobTitle: "Full-Stack Developer",
-        description:
-          "Full-stack developer crafting high-performance distributed web systems, reactive architectures, and fluid interactive experiences.",
+        description,
         url: siteUrl,
-        image: `${siteUrl}/seoPortfolioImage.png`,
+        image: `${siteUrl}${shareImage}`,
         sameAs: [
           "https://github.com/dnishsyzwn",
           "https://www.linkedin.com/in/danish-syazwan-109725339/",
@@ -116,12 +115,14 @@ const jsonLd = {
         ],
         knowsAbout: [
           "Full-Stack Development",
+          "Web Development",
+          "E-commerce",
           "Next.js",
           "React",
           "TypeScript",
-          "Distributed Systems",
-          "Interactive UI Design",
           "Node.js",
+          "WordPress",
+          "WooCommerce",
         ],
       },
     },
@@ -130,8 +131,7 @@ const jsonLd = {
       "@id": `${siteUrl}/#website`,
       url: siteUrl,
       name: "Danish Syazwan Portfolio",
-      description:
-        "Portfolio of Danish Syazwan, full-stack software engineer crafting distributed web systems and interactive experiences.",
+      description,
       publisher: {
         "@id": `${siteUrl}/#person`,
       },
