@@ -10,7 +10,7 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
 
   useEffect(() => {
     if (pathname === "/catalogue") return;
-    const eligible = window.matchMedia("(min-width: 768px) and (prefers-reduced-motion: no-preference)");
+    const eligible = window.matchMedia("(prefers-reduced-motion: no-preference)");
     let dispose: (() => void) | undefined;
     const configure = () => {
       dispose?.();
@@ -20,6 +20,11 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
         lerp: pathname === "/" ? 0.1 : 0.07,
         wheelMultiplier: pathname === "/" ? 0.8 : 0.5,
         smoothWheel: true,
+        // Touch: Lenis drives the scroll and adds its own inertia after a flick.
+        syncTouch: true,
+        syncTouchLerp: 0.075,
+        touchInertiaExponent: 1.7,
+        touchMultiplier: 1,
       });
       let frame: number | null = null;
       const raf = (time: number) => {
