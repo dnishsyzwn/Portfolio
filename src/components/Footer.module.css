@@ -100,6 +100,15 @@
   opacity: 0.6;
 }
 
+/* Threads' mark is a stylised "@", so it uses AtSign, as the nav menu does. */
+.social {
+  display: inline-block;
+  width: 1.15em;
+  height: 1.15em;
+  margin-right: 0.55em;
+  vertical-align: -0.2em;
+}
+
 .index {
   position: absolute;
   top: 0;

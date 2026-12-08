@@ -38,7 +38,6 @@ interface Project {
   category: string;
   year: string;
   stack: string;
-  liveUrl?: string;
   thumbs: string[];
 }
 
@@ -54,7 +53,6 @@ const PROJECTS: Project[] = [
     category: "Corporate website",
     year: "2026",
     stack: "WordPress · Google Places",
-    liveUrl: "https://jaticorporateservices.my",
   },
   {
     title: "Streetwear Showcase",
@@ -71,7 +69,6 @@ const PROJECTS: Project[] = [
     category: "Bridal e-commerce",
     year: "2026",
     stack: "WooCommerce · Three.js",
-    liveUrl: "https://sofeena.com",
   },
   {
     title: "AutoDetail",
@@ -143,17 +140,17 @@ function Intro({ cover, reduce }: { cover: MotionValue<number>; reduce: boolean 
   return (
     <div className="sticky top-0 z-0 h-[100svh] w-full overflow-hidden bg-[#050505]">
       <motion.div
-        className="grid h-full w-full origin-top grid-cols-1 content-center items-center gap-6 px-[clamp(12px,1.1vw,18px)] py-24 text-white md:grid-cols-2 md:gap-6"
+        className="flex h-full w-full origin-top flex-col justify-center gap-6 px-[clamp(12px,1.1vw,18px)] py-24 text-white max-md:pb-6 max-md:pt-20 md:grid md:grid-cols-2 md:content-center md:items-center"
         style={{ scale, y }}
         initial="hidden"
         whileInView="shown"
         viewport={{ amount: 0.5, once: true }}
       >
-        <h2 id="projects-heading" className="font-extrabold uppercase leading-[0.85] tracking-[-0.045em] text-[clamp(56px,11vw,200px)] max-md:text-[18.5vw]" style={FONT}>
-          <RisingText text="Projects I’ve built" />
+        <h2 id="projects-heading" className="relative z-10 shrink-0 font-extrabold uppercase leading-[0.85] tracking-[-0.045em] text-[clamp(56px,11vw,200px)] max-md:text-[18.5vw]" style={FONT}>
+          <RisingText text="Projects I’ve built" className="!flex" />
         </h2>
 
-        <motion.div variants={fadeUp} custom={2} className="relative aspect-[4/5] w-full overflow-hidden md:ml-auto md:w-[85%]">
+        <motion.div variants={fadeUp} custom={2} className="relative w-full overflow-hidden max-md:min-h-0 max-md:flex-1 md:ml-auto md:aspect-[4/5] md:w-[85%]">
           <motion.div className="absolute inset-x-0 -top-[6%] h-[112%]" style={{ y: imgY }}>
             {PROJECTS_IMAGE ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -430,18 +427,6 @@ function ProjectPanel({ project, reduce }: { project: Project; reduce: boolean }
             </motion.p>
           ))}
         </div>
-        {project.liveUrl && (
-          <motion.a
-            custom={3}
-            variants={fadeUp}
-            href={project.liveUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="group pointer-events-auto relative z-10 text-[clamp(13px,1.15vw,19px)] transition-opacity hover:opacity-70"
-          >
-            See live <span className="inline-block transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5">↗</span>
-          </motion.a>
-        )}
       </div>
 
       <HoverPreview thumbs={thumbs} preview={preview} reduce={reduce} />

@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { AtSign, Github, Linkedin } from "lucide-react";
 import ContactGrain from "@/components/ContactGrain";
 import styles from "./contact.module.css";
+import { ArrowNE } from "@/components/Arrow";
 
 const PROJECT_TYPES = ["Website", "Web app", "Dashboard", "Other"];
 
@@ -107,7 +108,7 @@ export default function ContactPage() {
                 Thank you, {form.name}. I&apos;ll reply to {form.email}.
               </p>
               <button type="button" onClick={handleReset} className={styles.submit}>
-                Send another <span aria-hidden="true">↗</span>
+                Send another <span aria-hidden="true"><ArrowNE /></span>
               </button>
             </div>
           ) : (
@@ -181,7 +182,7 @@ export default function ContactPage() {
                     "Sending…"
                   ) : (
                     <>
-                      Send message <span aria-hidden="true">↗</span>
+                      Send message <span aria-hidden="true"><ArrowNE /></span>
                     </>
                   )}
                 </button>
@@ -195,7 +196,7 @@ export default function ContactPage() {
           {ELSEWHERE.map(({ label, icon: Icon, href }) => (
             <a key={label} href={href} target="_blank" rel="noopener noreferrer">
               <Icon size={18} aria-hidden="true" />
-              {label} ↗
+              {label} <ArrowNE />
             </a>
           ))}
         </aside>

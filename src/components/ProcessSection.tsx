@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring } from "framer-motion";
 import DotGlobe from "./DotGlobe";
+import { ArrowNE } from "@/components/Arrow";
 
 /* ─────────────────────────────────────────────────────────────────────────
    Process — two panels side by side:
@@ -107,7 +108,7 @@ export default function ProcessSection() {
               href="/contact"
               className="mt-8 inline-flex items-center gap-2 rounded-[3px] bg-white/10 px-5 py-3 text-[13px] font-semibold uppercase text-white transition-colors hover:bg-white hover:text-black"
             >
-              Start a project <span aria-hidden="true">↗</span>
+              Start a project <span aria-hidden="true"><ArrowNE /></span>
             </Link>
           </div>
 

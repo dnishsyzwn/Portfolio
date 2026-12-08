@@ -3,9 +3,11 @@
 import { useCallback, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { AtSign, Github, Linkedin } from "lucide-react";
 import { SHOW_CATALOGUE, SHOW_PRICING_LINKS } from "@/config/navigation";
 import FooterGrain from "./FooterGrain";
 import styles from "./Footer.module.css";
+import { ArrowN, ArrowNE } from "@/components/Arrow";
 
 /* Footer — the hero's grain world again, closing the page: a WebGL grain
    field that builds itself out of particles as you scroll in (FooterGrain),
@@ -56,9 +58,9 @@ export default function Footer() {
             {!compact && (
               <div className={styles.linkGroup}>
                 <h2>(Connect)</h2>
-                <a href="https://github.com/dnishsyzwn" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-                <a href="https://www.linkedin.com/in/danish-syazwan-109725339/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
-                <a href="https://www.threads.com/@dnishdev" target="_blank" rel="noopener noreferrer">Threads ↗</a>
+                <a href="https://github.com/dnishsyzwn" target="_blank" rel="noopener noreferrer"><Github className={styles.social} aria-hidden="true" />GitHub <ArrowNE /></a>
+                <a href="https://www.linkedin.com/in/danish-syazwan-109725339/" target="_blank" rel="noopener noreferrer"><Linkedin className={styles.social} aria-hidden="true" />LinkedIn <ArrowNE /></a>
+                <a href="https://www.threads.com/@dnishdev" target="_blank" rel="noopener noreferrer"><AtSign className={styles.social} aria-hidden="true" />Threads <ArrowNE /></a>
               </div>
             )}
           </nav>
@@ -74,14 +76,14 @@ export default function Footer() {
               in mind?
             </p>
             <Link href="/contact" className={styles.ctaLink}>
-              Start a project <span aria-hidden="true">↗</span>
+              Start a project <span aria-hidden="true"><ArrowNE /></span>
             </Link>
           </div>
         )}
 
         <div className={styles.bottomRow}>
           <span>&copy; {new Date().getFullYear()} Danish Syazwan</span>
-          <a href="#top" className={styles.toTop}>Back to top ↑</a>
+          <a href="#top" className={styles.toTop}>Back to top <ArrowN /></a>
         </div>
       </div>
     </footer>

@@ -7,6 +7,7 @@ import ContactGrain from "@/components/ContactGrain";
 import { lockPageScroll } from "@/lib/scroll-lock";
 import MobileCatalogue from "./MobileCatalogue";
 import styles from "./CatalogueGallery.module.css";
+import { ArrowNE } from "@/components/Arrow";
 
 
 /* ─────────────────────────────────────────────────────────────────────────
@@ -452,7 +453,7 @@ export default function CatalogueGallery() {
                     className={styles.startArea}
                   >
                     <button type="button" onClick={handleStart} className={styles.button}>
-                      Enter gallery <span aria-hidden="true">↗</span>
+                      Enter gallery <span aria-hidden="true"><ArrowNE /></span>
                     </button>
                     <p className={styles.instruction}>(Interactive 3D exhibition)</p>
                   </motion.div>
