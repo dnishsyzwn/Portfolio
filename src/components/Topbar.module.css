@@ -12,7 +12,11 @@
   line-height: 1.08;
   letter-spacing: -.01em;
   text-transform: uppercase;
+  transition: transform .45s cubic-bezier(.22,1,.36,1);
 }
+/* Hidden while scrolling down (Topbar.tsx sets data-hidden) — but never while
+   the menu is open or something in the nav has keyboard focus. */
+.header[data-hidden="true"]:not(:has([data-open="true"])):not(:focus-within) { transform: translateY(-110%); }
 .header[data-page-dark="true"] { --nav-title-color: #fff; --nav-surface: #0a0a0ab8; --nav-border: #ffffff1a; }
 
 .row {

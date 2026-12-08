@@ -42,9 +42,17 @@ export default function Topbar() {
     const stack = document.getElementById("stack");
     let frame: number | null = null;
     let lastDarkness = -1;
+    let lastY = window.scrollY;
     const update = () => {
       frame = null;
-      header.dataset.scrolled = String(window.scrollY > 30);
+      const y = window.scrollY;
+      header.dataset.scrolled = String(y > 30);
+      // Slide the nav away while scrolling down; bring it back on any scroll up
+      // (and always near the top). A few px of slack ignores jitter.
+      if (y < 80) header.dataset.hidden = "false";
+      else if (y > lastY + 4) header.dataset.hidden = "true";
+      else if (y < lastY - 4) header.dataset.hidden = "false";
+      if (Math.abs(y - lastY) > 4 || y < 80) lastY = y;
       let darkness = darkPage ? 1 : 0;
       let section = pathname === "/" ? "home" : pathname.slice(1);
       if (!darkPage) {
@@ -55,7 +63,11 @@ export default function Topbar() {
         const darkHero = document.querySelector<HTMLElement>("[data-nav-dark='true']");
         const darkHeroRect = darkHero?.getBoundingClientRect();
         if (darkHeroRect && darkHeroRect.top <= 60 && darkHeroRect.bottom > 60) darkness = 1;
-        if (workRect && workRect.top <= 0 && workRect.bottom > 0) {
+        // A dark #work section (data-nav-dark) keeps the nav dark; only the old
+        // light, pinned Work section fades the nav by scroll progress.
+        if (work?.dataset.navDark === "true") {
+          if (workRect && workRect.top <= 60 && workRect.bottom > 60) darkness = 1;
+        } else if (workRect && workRect.top <= 0 && workRect.bottom > 0) {
           const runway = workRect.height - window.innerHeight;
           if (runway > 0 && window.innerWidth >= 768) {
             const progress = Math.min(1, Math.max(0, -workRect.top / runway));

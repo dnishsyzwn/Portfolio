@@ -8,6 +8,11 @@
   z-index: 2;
   height: 220svh;
   margin-bottom: -100svh;
+  /* Dark behind the dissolve wherever the next section hasn't slid in yet,
+     so the gaps in the pixel wipe show black (matching the dark Projects
+     section) instead of the white page. The last 100svh, which overlaps the
+     Projects section, stays transparent so its real content shows through. */
+  background: linear-gradient(#050505 0 calc(100% - 100svh), transparent 0);
 }
 
 .hero {

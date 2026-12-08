@@ -1,5 +1,5 @@
 import GrainHero from "@/components/GrainHero";
-import WorkSection from "@/components/WorkSection";
+import ProjectsSection from "@/components/ProjectsSection";
 import ServicesSection from "@/components/ServicesSection";
 // import DevLabGallery from "@/components/DevLabGallery"; // Preserved for future use
 import ToolsMarquee from "@/components/ToolsMarquee";
@@ -10,8 +10,8 @@ export default function Home() {
       {/* 00 / Grain Wordmark Hero */}
       <GrainHero />
 
-      {/* 01 / Work & Featured Case Studies */}
-      <WorkSection />
+      {/* 01 / Projects intro (dark) */}
+      <ProjectsSection />
 
       {/* 02 / Services & Engineering Capabilities */}
       <ServicesSection />
