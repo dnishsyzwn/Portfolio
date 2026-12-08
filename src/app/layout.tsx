@@ -66,7 +66,6 @@ export const metadata: Metadata = {
     title: "Danish Syazwan — Full-Stack Developer",
     description,
     images: [shareImage],
-    creator: "@dnishsyzwn",
   },
   robots: {
     index: true,
