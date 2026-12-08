@@ -22,9 +22,13 @@ export default function Footer() {
 
   if (pathname === "/catalogue") return null;
 
+  // The contact page is the CTA's destination, so it gets a short footer:
+  // no grain, no "Start a project" block, and no links it already shows.
+  const compact = pathname === "/contact";
+
   return (
-    <footer ref={footerRef} id="contact" className={styles.footer}>
-      <FooterGrain hostRef={footerRef} onReveal={onReveal} />
+    <footer ref={footerRef} id="contact" className={compact ? `${styles.footer} ${styles.compact}` : styles.footer}>
+      {!compact && <FooterGrain hostRef={footerRef} onReveal={onReveal} />}
 
       <div className={styles.content}>
         <div className={styles.topRow}>
@@ -49,27 +53,31 @@ export default function Footer() {
               <Link href="/catalogue">3D catalogue</Link>
               {SHOW_PRICING_LINKS && <Link href="/pricing">Pricing</Link>}
             </div>
-            <div className={styles.linkGroup}>
-              <h2>(Connect)</h2>
-              <a href="https://github.com/dnishsyzwn" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-              <a href="https://www.linkedin.com/in/danish-syazwan-109725339/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
-              <a href="https://www.threads.com/@dnishdev" target="_blank" rel="noopener noreferrer">Threads ↗</a>
-            </div>
+            {!compact && (
+              <div className={styles.linkGroup}>
+                <h2>(Connect)</h2>
+                <a href="https://github.com/dnishsyzwn" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+                <a href="https://www.linkedin.com/in/danish-syazwan-109725339/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+                <a href="https://www.threads.com/@dnishdev" target="_blank" rel="noopener noreferrer">Threads ↗</a>
+              </div>
+            )}
           </nav>
 
-          <span className={styles.index}>4</span>
+          {!compact && <span className={styles.index}>4</span>}
         </div>
 
-        <div className={styles.cta}>
-          <p className={styles.ctaLine}>
-            Have something
-            <br />
-            in mind?
-          </p>
-          <Link href="/contact" className={styles.ctaLink}>
-            Start a project <span aria-hidden="true">↗</span>
-          </Link>
-        </div>
+        {!compact && (
+          <div className={styles.cta}>
+            <p className={styles.ctaLine}>
+              Have something
+              <br />
+              in mind?
+            </p>
+            <Link href="/contact" className={styles.ctaLink}>
+              Start a project <span aria-hidden="true">↗</span>
+            </Link>
+          </div>
+        )}
 
         <div className={styles.bottomRow}>
           <span>&copy; {new Date().getFullYear()} Danish Syazwan</span>

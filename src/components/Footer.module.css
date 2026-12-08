@@ -172,6 +172,23 @@
   }
 }
 
+/* ── Compact (contact page): same type and grid, only as tall as needed ── */
+.compact {
+  min-height: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.compact .content {
+  position: static;
+  opacity: 1;
+  transform: none;
+}
+
+.compact .bottomRow {
+  position: static;
+  margin-top: 56px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .content {
     opacity: 1;

@@ -1,6 +1,13 @@
 import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
 
+// Everything a visitor types is untrusted: escape it before it goes into HTML.
+const escapeHtml = (value: unknown) =>
+  String(value ?? "").replace(
+    /[&<>"']/g,
+    (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]!
+  );
+
 export async function POST(request: Request) {
   try {
     const body = await request.json();
@@ -111,23 +118,23 @@ Sent via Danish Syazwan Portfolio Contact Gateway
   <div class="container">
     <div class="header">
       <h2>Transmission Received: System Inquiry</h2>
-      <div class="badge">RECIPIENT: ${recipientEmail}</div>
+      <div class="badge">RECIPIENT: ${escapeHtml(recipientEmail)}</div>
     </div>
     <div class="content">
       <div class="field">
         <div class="label">Sender Name</div>
-        <div class="value">${name.trim()}</div>
+        <div class="value">${escapeHtml(name.trim())}</div>
       </div>
       <div class="field">
         <div class="label">Sender Email</div>
-        <div class="value"><a href="mailto:${email.trim()}" style="color: #0284c7;">${email.trim()}</a></div>
+        <div class="value"><a href="mailto:${escapeHtml(email.trim())}" style="color: #0284c7;">${escapeHtml(email.trim())}</a></div>
       </div>
       ${
         phone?.trim()
           ? `
       <div class="field">
         <div class="label">Phone Number</div>
-        <div class="value"><a href="tel:${phone.trim()}" style="color: #0284c7;">${phone.trim()}</a></div>
+        <div class="value"><a href="tel:${escapeHtml(phone.trim())}" style="color: #0284c7;">${escapeHtml(phone.trim())}</a></div>
       </div>`
           : ""
       }
@@ -136,21 +143,21 @@ Sent via Danish Syazwan Portfolio Contact Gateway
           ? `
       <div class="field">
         <div class="label">Selected Service / System Architecture</div>
-        <div class="value">${service}</div>
+        <div class="value">${escapeHtml(service)}</div>
       </div>`
           : ""
       }
       <div class="field">
         <div class="label">Subject</div>
-        <div class="value">${subject?.trim() || "General Inquiry"}</div>
+        <div class="value">${escapeHtml(subject?.trim() || "General Inquiry")}</div>
       </div>
       <div class="field">
         <div class="label">Project Specifications & Message</div>
-        <div class="message-box">${message.trim()}</div>
+        <div class="message-box">${escapeHtml(message.trim())}</div>
       </div>
     </div>
     <div class="footer">
-      Dispatched via Danish Syazwan Portfolio • Reply directly to this email to contact ${name.trim()}.
+      Dispatched via Danish Syazwan Portfolio • Reply directly to this email to contact ${escapeHtml(name.trim())}.
     </div>
   </div>
 </body>
