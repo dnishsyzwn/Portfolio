@@ -352,10 +352,6 @@ export default function StackSection() {
         </span>
         <span>2</span>
       </div>
-      <div className="pointer-events-none absolute inset-x-[clamp(12px,1.1vw,18px)] bottom-[clamp(12px,1.1vw,18px)] flex justify-between text-[clamp(11px,0.9vw,14px)] max-sm:text-[9.5px] font-semibold uppercase text-white/45" style={FONT}>
-        <span>{GROUPS.join(" · ")}</span>
-        <span className="hidden sm:inline">Hover a card to slow down</span>
-      </div>
 
       {/* Centre message — small, like a caption over the orbit, leaning back
           with the same tilt as the card plane */}

@@ -1,19 +1,31 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring } from "framer-motion";
-import DotGlobe from "./DotGlobe";
+import {
+  animate,
+  motion,
+  useAnimationFrame,
+  useInView,
+  useMotionValue,
+  useMotionValueEvent,
+  useScroll,
+  useTransform,
+} from "framer-motion";
+import DotGlobe, { type GlobeMarker } from "./DotGlobe";
 import { ArrowNE } from "@/components/Arrow";
 
 /* ─────────────────────────────────────────────────────────────────────────
-   Process — two panels side by side:
-     · left: a label, heading, short intro and a "Start a project" button,
-       with a slowly turning dotted globe rising out of the corner
-     · right: the steps on a vertical timeline. A glowing bar fills down the
-       rail as you scroll through the section, and each numbered marker
-       lights up (with its step) as the bar reaches it.
-   Same monochrome, uppercase Inter Tight language as the rest of the page.
+   Process: a sticky globe beside steps that scroll normally.
+     The page scrolls as usual; nothing is pinned or scrubbed. The step that
+     crosses the reading line (mid-screen on desktop, under the globe on
+     phones) becomes active: its text brightens, and the globe plays a short
+     turn of its own to bring that step's marker to the front while an arc
+     draws in from the previous marker. Scrolling back up simply makes an
+     earlier step active again.
+     When the call to action arrives, the globe pulls back to show the whole
+     route and a ring pulses out. A slow sway keeps it alive at rest.
+     Reduced motion: the globe cuts straight to each state, no sway.
 ───────────────────────────────────────────────────────────────────────── */
 
 const STEPS = [
@@ -38,141 +50,241 @@ const STEPS = [
 const FONT = { fontFamily: '"Inter Tight", var(--font-sans)' };
 const EASE = [0.22, 1, 0.36, 1] as const;
 
+// Globe angles (radians): the intro, each step, and the pulled-back finale.
+const A_INTRO = 0.25;
+const A_STEP = 0.85;
+const stepAngle = (i: number) => A_INTRO + (i + 1) * A_STEP;
+const A_FINAL = (stepAngle(0) + stepAngle(STEPS.length - 1)) / 2;
+
+// Marker i faces the viewer when the globe sits on step i.
+const LATS = [0.32, -0.12, 0.22, -0.18];
+const MARKERS: GlobeMarker[] = STEPS.map((_, i) => ({ lon: stepAngle(i) + Math.PI / 2, lat: LATS[i] }));
+
+const FINALE = STEPS.length; // "active" index meaning the call to action
+
+function useMedia(query: string, initial: boolean) {
+  const [match, setMatch] = useState(initial);
+  useEffect(() => {
+    const mq = window.matchMedia(query);
+    const on = () => setMatch(mq.matches);
+    on();
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, [query]);
+  return match;
+}
+
 export default function ProcessSection() {
-  const reduce = !!useReducedMotion();
-  const listRef = useRef<HTMLOListElement | null>(null);
-  const markerRefs = useRef<(HTMLSpanElement | null)[]>([]);
-  const [rail, setRail] = useState({ top: 0, height: 0 });
-  const [reached, setReached] = useState(reduce ? STEPS.length : 0);
+  const reduce = useMedia("(prefers-reduced-motion: reduce)", false);
+  const desktop = useMedia("(min-width: 1024px)", true);
 
-  // The rail runs from the first marker's centre to the last one's (markers
-  // are measured against the list, so the list items must stay unpositioned).
-  useLayoutEffect(() => {
-    const list = listRef.current;
-    if (!list) return;
-    const measure = () => {
-      const first = markerRefs.current[0];
-      const last = markerRefs.current[STEPS.length - 1];
-      if (!first || !last) return;
-      const top = first.offsetTop + first.offsetHeight / 2;
-      const bottom = last.offsetTop + last.offsetHeight / 2;
-      setRail({ top, height: bottom - top });
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const globeRef = useRef<HTMLDivElement | null>(null);
+  const stepRefs = useRef<(HTMLLIElement | null)[]>([]);
+  const ctaRef = useRef<HTMLDivElement | null>(null);
+
+  // -1 = intro, 0..3 = steps, FINALE = call to action
+  const [active, setActive] = useState(-1);
+
+  // Which step has crossed the reading line? Going back needs the step to
+  // clear the line by a margin, so a step resting on it can't flicker.
+  const { scrollY } = useScroll();
+  const activeRef = useRef(active);
+  const measure = () => {
+    const vh = window.innerHeight;
+    // Phones: the line sits just under the sticky globe.
+    const readLine = desktop ? vh * 0.5 : (globeRef.current?.getBoundingClientRect().bottom ?? vh * 0.45) + vh * 0.12;
+    const pick = (line: number, ctaLine: number) => {
+      let n = -1;
+      stepRefs.current.forEach((el, i) => {
+        if (el && el.getBoundingClientRect().top < line) n = i;
+      });
+      const cta = ctaRef.current?.getBoundingClientRect();
+      if (cta && cta.top < ctaLine) n = FINALE;
+      return n;
     };
+    let next = pick(readLine, vh * 0.7);
+    if (next < activeRef.current) next = pick(readLine + 48, vh * 0.7 + 48);
+    if (next !== activeRef.current) {
+      activeRef.current = next;
+      setActive(next);
+    }
+  };
+  useMotionValueEvent(scrollY, "change", measure);
+  useEffect(() => {
     measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(list);
-    return () => ro.disconnect();
-  }, []);
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [desktop]);
 
-  // Fill follows the scroll through the steps list (eased a little).
-  const { scrollYProgress } = useScroll({ target: listRef, offset: ["start 85%", "end 92%"] });
-  const fill = useSpring(scrollYProgress, { stiffness: 120, damping: 24, mass: 0.4 });
-  useMotionValueEvent(fill, "change", (p) => {
-    if (reduce) return;
-    // Marker i sits at i/(n-1) along the rail.
-    const n = Math.min(STEPS.length, Math.floor(p * (STEPS.length - 1) + 0.02) + 1);
-    setReached(p <= 0.001 ? 0 : n);
+  // Globe state, animated in time (not scrubbed) whenever the target changes.
+  const base = useMotionValue(A_INTRO);
+  const route = useMotionValue(0);
+  const sway = useMotionValue(0);
+  const angle = useTransform(() => base.get() + sway.get());
+  const shown = active;
+
+  // Angles wrap, so pick the turn that reads right: moving on through the
+  // process always turns forwards (the finale is one forward spin round to the
+  // whole route), moving back takes the shortest way.
+  const prevShown = useRef(shown);
+  useEffect(() => {
+    const raw = shown === FINALE ? A_FINAL : shown < 0 ? A_INTRO : stepAngle(shown);
+    const from = base.get();
+    const TAU = Math.PI * 2;
+    const wrap = (v: number) => ((v % TAU) + TAU) % TAU;
+    const forward = shown > prevShown.current;
+    prevShown.current = shown;
+    let delta = forward ? wrap(raw - from) : wrap(raw - from + Math.PI) - Math.PI;
+    if (delta > TAU - 0.05) delta -= TAU; // already there: don't spin a full turn
+    const toFinale = forward && shown === FINALE;
+    const c = animate(
+      base,
+      from + delta,
+      reduce
+        ? { duration: 0 }
+        : toFinale
+          ? { duration: 2.4, ease: [0.45, 0, 0.2, 1] }
+          : { duration: 1.1, ease: EASE },
+    );
+    return () => c.stop();
+  }, [shown, reduce, base]);
+
+  useEffect(() => {
+    // marker i lights at route i+1; the arc into step i draws from i to i+1
+    const target = active === FINALE ? STEPS.length : active + 1;
+    const c = animate(route, target, reduce ? { duration: 0 } : { duration: 0.95, ease: EASE, delay: 0.1 });
+    return () => c.stop();
+  }, [active, reduce, route]);
+
+  // Gentle sway while the section is on screen.
+  const onScreen = useInView(sectionRef, { margin: "0px 0px -10% 0px" });
+  useAnimationFrame((t) => {
+    if (reduce || !onScreen) return;
+    sway.set(Math.sin(t / 2600) * 0.05);
   });
+
+  const finale = active === FINALE;
 
   return (
     <section
+      ref={sectionRef}
       id="process"
       data-nav-dark="true"
-      className="relative bg-[#050505] px-[clamp(12px,1.1vw,18px)] py-[clamp(72px,9vw,150px)] text-white"
+      className="relative bg-[#050505] px-5 pb-[clamp(24px,4svh,48px)] pt-[clamp(72px,12svh,150px)] text-white lg:px-[clamp(24px,5vw,96px)]"
       aria-labelledby="process-heading"
+      style={FONT}
     >
-      <div className="grid grid-cols-1 gap-[clamp(10px,1vw,16px)] lg:grid-cols-[1.25fr_1fr]">
-        {/* ── Intro panel ─────────────────────────────────────────── */}
-        <motion.div
-          className="relative min-h-[clamp(440px,38vw,620px)] overflow-hidden rounded-[3px] border border-white/[0.045] bg-[#0b0b0b] p-[clamp(22px,2.6vw,44px)]"
-          initial={reduce ? false : { opacity: 0, y: 30 }}
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-x-[clamp(32px,5vw,96px)]">
+        {/* Intro */}
+        <motion.header
+          className="lg:col-start-1 lg:row-start-1"
+          initial={reduce ? false : { opacity: 0, y: 28 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
+          viewport={{ once: true, amount: 0.4 }}
           transition={{ duration: 0.9, ease: EASE }}
         >
-          <div className="relative z-10 max-w-[30rem]" style={FONT}>
-            <p className="m-0 flex items-center gap-2 text-[clamp(12px,0.95vw,14px)] font-semibold uppercase tracking-[0.04em] text-white/45">
-              <span className="inline-block h-[0.42em] w-[0.42em] bg-white/70" aria-hidden="true" />
-              Process <span className="text-white/25">3</span>
-            </p>
-            <h2
-              id="process-heading"
-              className="m-0 mt-5 text-[clamp(32px,3.6vw,64px)] font-extrabold uppercase leading-[0.92] tracking-[-0.045em]"
-            >
-              From first call to launch day
-            </h2>
-            <p className="m-0 mt-5 max-w-[26rem] text-[clamp(14px,1.05vw,16px)] font-medium leading-[1.5] text-white/60">
-              A clear, four-step process so you always know what's happening, what's next and what you'll get, whether it's a landing page, a store or a full web app.
+          <h2
+            id="process-heading"
+            className="m-0 text-[clamp(40px,5.2vw,92px)] font-extrabold uppercase leading-[0.9] tracking-[-0.05em]"
+          >
+            From first call to launch day
+          </h2>
+          <p className="m-0 mt-5 max-w-[27rem] text-[clamp(14px,1.1vw,17px)] font-medium leading-[1.5] text-white/60">
+            I guide you through every step, so you always know what&apos;s happening, what&apos;s next and what you&apos;ll get.
+          </p>
+        </motion.header>
+
+        {/* Globe: sticky beside the steps (desktop) or above them (phones) */}
+        <div className="sticky top-0 z-10 -mx-5 mt-6 h-[calc(38svh+56px)] pt-14 bg-[linear-gradient(#050505_86%,rgba(5,5,5,0))] pb-[6svh] lg:static lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:mx-0 lg:mt-0 lg:h-auto lg:bg-none lg:pb-0">
+          <div ref={globeRef} className="relative h-full lg:sticky lg:top-0 lg:h-[100svh]">
+            <div className="pointer-events-none absolute left-1/2 top-1/2 aspect-square h-full max-h-[min(100%,92vw)] -translate-x-1/2 -translate-y-1/2 lg:h-auto lg:max-h-none lg:w-[min(100%,86svh)]">
+              <motion.div
+                className="absolute inset-0"
+                animate={{ scale: finale ? 0.94 : 1 }}
+                transition={reduce ? { duration: 0 } : { duration: 1.4, ease: EASE }}
+              >
+                <motion.div
+                  className="absolute inset-[4%] rounded-full"
+                  animate={{ opacity: finale ? 1 : 0.55 }}
+                  transition={{ duration: 1.2, ease: EASE }}
+                  style={{
+                    background: "radial-gradient(closest-side, rgba(255,255,255,0.08), rgba(255,255,255,0.025) 70%, rgba(255,255,255,0) 100%)",
+                  }}
+                  aria-hidden="true"
+                />
+                {finale && !reduce && (
+                  <motion.div
+                    key="pulse"
+                    className="absolute inset-[4%] rounded-full border border-white/50"
+                    initial={{ scale: 0.95, opacity: 0.6 }}
+                    animate={{ scale: 1.3, opacity: 0 }}
+                    transition={{ duration: 1.8, ease: "easeOut", delay: 0.5 }}
+                    aria-hidden="true"
+                  />
+                )}
+                <DotGlobe className="absolute inset-0 h-full w-full" angle={angle} route={route} markers={MARKERS} />
+              </motion.div>
+            </div>
+          </div>
+        </div>
+
+        {/* Steps */}
+        <ol
+          className="m-0 mt-[clamp(8px,4svh,72px)] list-none p-0 lg:col-start-1 lg:row-start-2"
+        >
+          {STEPS.map((step, i) => {
+            const on = finale || i === active;
+            const lit = on;
+            return (
+              <li
+                key={step.title}
+                ref={(el) => { stepRefs.current[i] = el; }}
+                aria-current={i === active ? "step" : undefined}
+                className="grid grid-cols-[clamp(22px,2.4vw,40px)_1fr] items-baseline border-t border-white/[0.09] py-[clamp(28px,7svh,64px)] last:border-b"
+              >
+                <span
+                  className={`text-[clamp(13px,1vw,15px)] font-semibold tabular-nums transition-colors duration-500 ${lit ? "text-white" : "text-white/30"}`}
+                  aria-hidden="true"
+                >
+                  {i + 1}
+                </span>
+                <h3
+                  className={`m-0 text-[clamp(24px,2.6vw,44px)] font-extrabold uppercase leading-none tracking-[-0.035em] transition-colors duration-500 ${lit ? "text-white" : "text-white/30"}`}
+                >
+                  {step.title}
+                </h3>
+                <p
+                  className={`col-start-2 m-0 mt-[clamp(8px,1.4svh,14px)] max-w-[34rem] text-[clamp(14px,1vw,16px)] font-medium leading-[1.55] transition-colors duration-500 ${lit ? "text-white/65" : "text-white/25"}`}
+                >
+                  {step.body}
+                </p>
+              </li>
+            );
+          })}
+        </ol>
+
+        {/* Call to action */}
+        <div ref={ctaRef} className="mt-[clamp(40px,9svh,96px)] pb-[14svh] lg:col-start-1 lg:row-start-3 lg:pb-[42svh]">
+          <motion.div
+            initial={reduce ? false : { opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: false, amount: 0.6 }}
+            transition={{ duration: 0.8, ease: EASE }}
+            className="flex flex-col items-start gap-[clamp(16px,2.4svh,24px)]"
+          >
+            <p className="m-0 text-[clamp(28px,3vw,52px)] font-extrabold uppercase leading-[0.92] tracking-[-0.045em]">
+              Let&apos;s put yours on the map
             </p>
             <Link
               href="/contact"
-              className="mt-8 inline-flex items-center gap-2 rounded-[3px] bg-white/10 px-5 py-3 text-[13px] font-semibold uppercase text-white transition-colors hover:bg-white hover:text-black"
+              className="inline-flex items-center gap-2 rounded-[3px] bg-white px-5 py-3 text-[13px] font-semibold uppercase text-black transition-colors hover:bg-white/80 max-lg:w-full max-lg:justify-between"
             >
               Start a project <span aria-hidden="true"><ArrowNE /></span>
             </Link>
-          </div>
-
-          {/* Dotted globe rising out of the bottom-right corner */}
-          <DotGlobe className="pointer-events-none absolute -bottom-[16%] -right-[6%] aspect-square w-[clamp(320px,34vw,580px)]" />
-          <div
-            className="pointer-events-none absolute inset-0"
-            style={{ background: "radial-gradient(70% 55% at 0% 0%, rgba(11,11,11,0.9) 20%, rgba(11,11,11,0) 70%)" }}
-            aria-hidden="true"
-          />
-        </motion.div>
-
-        {/* ── Steps panel ─────────────────────────────────────────── */}
-        <motion.div
-          className="rounded-[3px] border border-white/[0.045] bg-[#0b0b0b] px-[clamp(22px,2.6vw,44px)] py-[clamp(26px,3vw,48px)]"
-          initial={reduce ? false : { opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.9, ease: EASE, delay: 0.1 }}
-        >
-          <ol ref={listRef} className="relative m-0 flex list-none flex-col gap-[clamp(28px,3.4vw,56px)] p-0">
-            {/* Rail track + glowing fill */}
-            <span
-              className="absolute left-[11px] w-[12px] -translate-x-1/2 rounded-full bg-white/[0.06]"
-              style={{ top: rail.top, height: rail.height }}
-              aria-hidden="true"
-            >
-              <motion.span
-                className="absolute inset-x-0 top-0 h-full origin-top rounded-full"
-                style={{
-                  scaleY: reduce ? 1 : fill,
-                  background: "linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.35) 55%, #ffffff 100%)",
-                  boxShadow: "0 0 24px rgba(255,255,255,0.25)",
-                }}
-              />
-            </span>
-
-            {STEPS.map((step, i) => {
-              const on = i < reached;
-              return (
-                <li key={step.title} className="grid grid-cols-[22px_1fr] gap-x-[clamp(16px,1.8vw,28px)]" style={FONT}>
-                  <span
-                    ref={(el) => { markerRefs.current[i] = el; }}
-                    className={`relative z-10 mt-[1.35rem] grid h-[22px] w-[22px] place-items-center rounded-full border text-[11px] font-bold transition-colors duration-500 ${on ? "border-white bg-white text-black" : "border-white/25 bg-[#0b0b0b] text-white/50"}`}
-                    aria-hidden="true"
-                  >
-                    {i + 1}
-                  </span>
-                  <div className={`transition-opacity duration-500 ${on ? "opacity-100" : "opacity-45"}`}>
-                    <p className="m-0 text-[11px] font-semibold uppercase tracking-[0.18em] text-white/50">
-                      Step {i + 1}
-                    </p>
-                    <h3 className="m-0 mt-1.5 text-[clamp(18px,1.6vw,26px)] font-extrabold uppercase leading-none tracking-[-0.03em]">
-                      {step.title}
-                    </h3>
-                    <p className="m-0 mt-2.5 max-w-[32rem] text-[clamp(13px,1vw,15px)] font-medium leading-[1.5] text-white/60">
-                      {step.body}
-                    </p>
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
-        </motion.div>
+          </motion.div>
+        </div>
       </div>
     </section>
   );
