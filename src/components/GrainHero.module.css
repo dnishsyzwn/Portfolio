@@ -12,7 +12,9 @@
      so the gaps in the pixel wipe show black (matching the dark Projects
      section) instead of the white page. The last 100svh, which overlaps the
      Projects section, stays transparent so its real content shows through. */
-  background: linear-gradient(#050505 0 calc(100% - 100svh), transparent 0);
+  /* The dark band runs 3px past the overlap: that edge can land on a fraction
+     of a pixel, which otherwise leaves a 1px seam where the white page shows. */
+  background: linear-gradient(#050505 0 calc(100% - 100svh + 3px), transparent 0);
 }
 
 .hero {
@@ -61,16 +63,13 @@
   margin: 0;
 }
 
-.colAbout {
+/* Under the wordmark: the shader reports where its letters end (falls back to
+   roughly the right spot when WebGL isn't available). */
+.role {
   position: absolute;
-  /* Same top inset as the nav row so the copy reads as part of the header grid. */
-  top: clamp(12px, 1.1vw, 18px);
-  left: 50%;
+  top: calc(var(--word-bottom, 58%) + 0.9em);
+  left: var(--word-left, 8%);
   z-index: 1;
-}
-
-.gap {
-  margin-top: 1.1em !important;
 }
 
 .scroll,
@@ -109,13 +108,6 @@
 @media (max-width: 767px) {
   .runway {
     height: 190svh;
-  }
-
-  .colAbout {
-    left: 16px;
-    right: 16px;
-    top: auto;
-    bottom: 64px;
   }
 
   .hero {

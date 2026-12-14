@@ -260,8 +260,14 @@ export default function GrainHero() {
       tctx.fillStyle = "#fff";
       // A soft blur gives the alpha ramp the shader turns into stippled edges.
       tctx.filter = `blur(${Math.max(1.2, size * 0.012)}px)`;
-      tctx.fillText(WORD, w / 2, h * (isMobile ? 0.5 : 0.49));
+      const wordY = h * (isMobile ? 0.5 : 0.49);
+      tctx.fillText(WORD, w / 2, wordY);
       tctx.filter = "none";
+      // Tell the DOM where the letters end, so the role line can sit right under them.
+      const box = tctx.measureText(WORD);
+      const toCss = section.clientWidth / Math.max(1, w);
+      section.style.setProperty("--word-left", `${(w / 2 - box.actualBoundingBoxLeft) * toCss}px`);
+      section.style.setProperty("--word-bottom", `${(wordY + box.actualBoundingBoxDescent) * toCss}px`);
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, textTex);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, textCanvas);
@@ -438,13 +444,8 @@ export default function GrainHero() {
         <h1 className="sr-only">Danish Syazwan — Full-Stack Developer</h1>
 
         <div ref={overlayRef} className={styles.overlay}>
-          {/* Sits on the nav's top row, in the 50% column of the shared grid. */}
-          <div className={styles.colAbout}>
-            <p>Danish Syazwan</p>
-            <p>Full-Stack Developer</p>
-            <p className={styles.gap}>Systems with soul.</p>
-            <p>Code that breathes.</p>
-          </div>
+          {/* Directly under the wordmark, lined up with its first letter. */}
+          <p className={styles.role}>Full-Stack Developer</p>
 
           <a href="#work" className={styles.scroll}>(Scroll)</a>
           <span className={styles.index}>1</span>
