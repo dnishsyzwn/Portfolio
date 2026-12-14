@@ -5,7 +5,7 @@ import Footer from "@/components/Footer";
 import ArchitecturalGrid from "@/components/ArchitecturalGrid";
 import SvgChromeFilters from "@/components/SvgChromeFilters";
 import SmoothScroll from "@/components/SmoothScroll";
-import Preloader from "@/components/Preloader";
+import Preloader, { INTRO_GATE_SCRIPT } from "@/components/Preloader";
 import PageTransition from "@/components/PageTransition";
 import FontTrial from "@/components/FontTrial";
 
@@ -144,7 +144,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="lenis lenis-smooth">
+    <html lang="en" className="lenis lenis-smooth" suppressHydrationWarning>
       <body className="relative bg-white text-navy font-sans selection:bg-[#c8e4f8] selection:text-[#1b4c78]">
         {/* JSON-LD Structured Data for Google Rich Results & Knowledge Graph */}
         <script
@@ -152,7 +152,12 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
 
-        {/* Preloader Entrance Sequence (Inspired by landonorris.com) */}
+        {/* Home intro: decide before the first paint whether it plays, so the
+            page never shows underneath it (or flashes it on repeat visits). */}
+        <script dangerouslySetInnerHTML={{ __html: INTRO_GATE_SCRIPT }} />
+        <noscript>
+          <style>{".intro-overlay{display:none!important}"}</style>
+        </noscript>
         <Preloader />
 
         {/* SVG Specular Lighting Filters for Liquid Chrome Typography */}

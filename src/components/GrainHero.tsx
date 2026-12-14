@@ -291,9 +291,17 @@ export default function GrainHero() {
     // The brush eases toward the real cursor, so the cut glides instead of snapping.
     const pointer = { x: -1, y: -1, px: -1, py: -1, tx: -1, ty: -1 };
     const onMove = (e: PointerEvent) => {
+      // While the home intro is still running it scales and moves this section,
+      // so cursor positions don't map onto it yet. It sets html[data-intro] once
+      // it's done (or "skip" before paint when it doesn't play).
+      if (!document.documentElement.dataset.intro) return;
       const r = section.getBoundingClientRect();
-      pointer.tx = (e.clientX - r.left) / r.width;
-      pointer.ty = (e.clientY - r.top) / r.height;
+      if (r.width < 1 || r.height < 1) return;
+      const tx = (e.clientX - r.left) / r.width;
+      const ty = (e.clientY - r.top) / r.height;
+      if (!Number.isFinite(tx) || !Number.isFinite(ty)) return;
+      pointer.tx = tx;
+      pointer.ty = ty;
       if (pointer.x < 0) { pointer.x = pointer.px = pointer.tx; pointer.y = pointer.py = pointer.ty; }
     };
 
@@ -312,7 +320,7 @@ export default function GrainHero() {
         if (speed > 0.002) {
           const vx = Math.max(-1, Math.min(1, dx));
           const vy = Math.max(-1, Math.min(1, -dy)); // uv y points up
-          const steps = Math.max(1, Math.ceil(Math.hypot((pointer.x - pointer.px) * TW, (pointer.y - pointer.py) * TH) / (brushRad() * 0.4)));
+          const steps = Math.min(48, Math.max(1, Math.ceil(Math.hypot((pointer.x - pointer.px) * TW, (pointer.y - pointer.py) * TH) / (brushRad() * 0.4))));
           const r = Math.round(128 + vx * 127);
           const g = Math.round(128 + vy * 127);
           for (let s = 1; s <= steps; s++) {

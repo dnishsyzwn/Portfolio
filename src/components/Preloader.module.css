@@ -1,19 +1,14 @@
-/* Preloader: laid out like the hero it hands over to — logo top left, name on
-   the centre column, the wordmark exactly where the hero draws it. */
+/* Intro: a grid of project shots builds around a window onto the hero, then
+   zooms in until the window is the whole screen. */
 .preloader {
   --pad: clamp(12px, 1.1vw, 18px);
   position: fixed;
   inset: 0;
-  z-index: 9998; /* just under the page-transition canvas, which dissolves it */
+  z-index: 9998; /* above the nav and page, under the page-transition canvas */
   overflow: hidden;
-  background: #050505;
+  background: transparent; /* the window tile's shadow is the backdrop */
   color: #fff;
   font-family: "Inter Tight", var(--font-sans);
-  font-weight: 600;
-  font-size: clamp(13px, 1.12vw, 17px);
-  line-height: 1.08;
-  letter-spacing: -0.01em;
-  text-transform: uppercase;
   user-select: none;
 }
 
@@ -21,10 +16,63 @@
   margin: 0;
 }
 
-/* Follow the font trial while it is switched on. */
-:global(html[data-font-trial]) .text {
-  font-family: var(--font-trial);
-  letter-spacing: 0.03em;
+.filters {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.grid {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+.tile {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  overflow: hidden;
+  background: #1c1c1c;
+  will-change: transform, clip-path;
+}
+
+/* The hole the hero shows through: its spread shadow darkens everything else. */
+.window {
+  z-index: 0;
+  overflow: visible;
+  background: transparent;
+  box-shadow: 0 0 0 300vmax #121212;
+}
+
+.inner {
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+}
+
+.inner img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+
+/* Logo, status and counter while the grid builds. */
+.chrome {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  font-weight: 600;
+  font-size: clamp(13px, 1.12vw, 17px);
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
 }
 
 .logo {
@@ -32,32 +80,6 @@
   top: var(--pad);
   left: var(--pad);
   font-size: clamp(19px, 1.6vw, 26px);
-}
-
-.about {
-  position: absolute;
-  top: var(--pad);
-  left: 50%;
-}
-
-.word {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  font-family: "Inter Tight", var(--font-sans);
-  font-weight: 800;
-  font-size: 16.5vw;
-  letter-spacing: -0.035em;
-}
-
-/* Dim letters underneath, white ones wiping in over them. */
-.base {
-  fill: rgba(255, 255, 255, 0.1);
-}
-
-.fill {
-  fill: #fff;
 }
 
 .status {
@@ -70,27 +92,16 @@
   position: absolute;
   right: var(--pad);
   bottom: var(--pad);
-  font-size: clamp(48px, 8vw, 128px);
-  font-weight: 800;
-  line-height: 0.8;
-  letter-spacing: -0.045em;
   font-variant-numeric: tabular-nums;
 }
 
-.line {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  height: 2px;
-  background: #fff;
-  transform-origin: left;
+/* Not playing this time (decided before paint by the layout's inline script). */
+:global(html[data-intro]) .preloader {
+  display: none;
 }
 
-@media (max-width: 767px) {
-  .about {
-    left: var(--pad);
-    top: auto;
-    bottom: 64px;
-  }
+/* Follow the font trial while it is switched on. */
+:global(html[data-font-trial]) .chrome {
+  font-family: var(--font-trial);
+  letter-spacing: 0.03em;
 }
